@@ -12,7 +12,7 @@ Private Web-App (PWA) fürs iPhone. Plain HTML/CSS/JS, keine Build-Kette. Daten 
 | Bausteine | `js/bausteine.js` | Liste der Bausteine – neue (Wasser, Feierabend …) hier eintragen |
 | Offline + Push | `sw.js`, `manifest.webmanifest`, `icons/` | Cache, Push-Empfang, Text aus lokalem Zustand bauen |
 | Versand | `.github/workflows/erinnerungen.yml`, `werkzeuge/senden.mjs` | Zeitplan (cron, UTC) → Web-Push mit VAPID |
-| Zeiten | `erinnerungen.json`, `werkzeuge/zeitplan.mjs` | Ortszeiten Wien → cron-Zeilen (Sommer-/Winterzeit) |
+| Zeiten | `erinnerungen.json`, `werkzeuge/zeitplan.mjs` | Ortszeiten (Zeitzone aus der Datei) → cron-Zeilen (Sommer-/Winterzeit) |
 | Tests | `test/*.test.mjs` | `node --test`: Logik, Texte, Zeitplan, Push gegen Attrappe |
 
 ## Entscheidungen (umkehrbar)

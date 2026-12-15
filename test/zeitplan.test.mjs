@@ -12,7 +12,7 @@ test('Je Ortszeit zwei cron-Zeilen (Winter/Sommer)', () => {
 });
 
 test('Winter: nur die +1-Zeile ist zuständig', () => {
-  const jetzt = new Date('2026-12-15T20:41:00Z');      // Dienstag, 21:41 Wien, 11 min verspätet
+  const jetzt = new Date('2026-12-15T20:41:00Z');      // Dienstag, 21:41 Ortszeit, 11 min verspätet
   const a = zustaendig(k, '30 20 * * *', jetzt);
   assert.deepEqual(a.treffer.map((t) => t.typ), ['abend']);
   assert.equal(a.verspaetungMin, 11);
