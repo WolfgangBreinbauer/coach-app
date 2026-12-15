@@ -8,6 +8,10 @@ Private Web-App (PWA) fürs iPhone: erinnert per Mitteilung an die **Abendübung
 |---|---|---|
 | ![](docs/bilder/1-startseite.jpg) | ![](docs/bilder/2-abend-sinn.jpg) | ![](docs/bilder/5-dehnpause-uebung.jpg) |
 
+Dehnpausen: 23 Übungen mit selbst gezeichneter, animierter Strichfigur (`js/figuren.js`), je Pause eine aus oben · Mitte · unten:
+
+![](docs/bilder/8-uebungen-alle.jpg)
+
 ## Wie die Erinnerungen ankommen
 1. GitHub Actions (`.github/workflows/erinnerungen.yml`) startet zu den Zeiten aus `erinnerungen.json` (cron in UTC, je Ortszeit zwei Zeilen für Winter/Sommer; `werkzeuge/zeitplan.mjs` wählt die richtige).
 2. `werkzeuge/senden.mjs` schickt einen Web-Push (VAPID) mit nur `{ typ, zeit }` an das Abo im Secret `PUSH_ABO`.
@@ -29,4 +33,4 @@ Neuer Baustein (Wasser, Feierabend, Wochenrückblick …): Karte in `js/baustein
 Nach Änderungen an App-Dateien `VERSION` in `sw.js` erhöhen, sonst sieht das iPhone die neue Fassung erst beim zweiten Öffnen.
 
 ## Dateien
-`index.html` · `css/app.css` · `js/app.js` (Oberfläche) · `js/logik.js` (testbare Logik) · `js/texte.js` (Mitteilungstexte) · `js/bausteine.js` · `js/konfig.js` · `sw.js` · `manifest.webmanifest` · `icons/` (`werkzeuge/icons.py`) · `werkzeuge/` (Versand, Zeitplan, Attrappe, lokaler Server) · `test/`
+`index.html` · `css/app.css` · `js/app.js` (Oberfläche) · `js/logik.js` (testbare Logik) · `js/texte.js` (Mitteilungstexte) · `js/bausteine.js` · `js/figuren.js` (Übungsfiguren) · `js/konfig.js` · `sw.js` · `manifest.webmanifest` · `icons/` (`werkzeuge/icons.py`) · `werkzeuge/` (Versand, Zeitplan, Attrappe, lokaler Server) · `test/`

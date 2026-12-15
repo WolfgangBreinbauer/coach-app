@@ -2,10 +2,10 @@
 // Den Mitteilungstext baut er selbst aus dem lokalen Zustand (Satz-Nr., letzte Dehnpause).
 importScripts('js/texte.js');
 
-const VERSION = 'coach-v1';
+const VERSION = 'coach-v2';
 const DATEIEN = [
   './', 'index.html', 'manifest.webmanifest', 'erinnerungen.json',
-  'css/app.css', 'js/app.js', 'js/logik.js', 'js/texte.js', 'js/bausteine.js', 'js/konfig.js',
+  'css/app.css', 'js/app.js', 'js/logik.js', 'js/texte.js', 'js/bausteine.js', 'js/konfig.js', 'js/figuren.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/badge-96.png',
 ];
 
