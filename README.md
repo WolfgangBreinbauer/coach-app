@@ -1,6 +1,6 @@
 # Coach
 
-Private Web-App (PWA) fürs iPhone: erinnert per Mitteilung an die **Abendübung** (10-Satz-Methode, Sinn für Sinn, Erfolgstagebuch) und an **Dehnpausen** am Arbeitstag. Plain HTML/CSS/JS ohne Build-Kette. Daten (Sätze, Tagebuch) bleiben nur auf dem Gerät.
+Private Web-App (PWA) fürs iPhone: erinnert per Mitteilung an die **Abendübung** (Satz-Übung Sinn für Sinn, Erfolgstagebuch) und an **Dehnpausen** am Arbeitstag. Plain HTML/CSS/JS ohne Build-Kette. Daten (Sätze, Tagebuch) bleiben nur auf dem Gerät.
 
 **Einrichten am iPhone:** [docs/EINRICHTEN.md](docs/EINRICHTEN.md) · **Aufbau/Entscheidungen:** [docs/PLAN.md](docs/PLAN.md)
 
@@ -13,7 +13,7 @@ Private Web-App (PWA) fürs iPhone: erinnert per Mitteilung an die **Abendübung
 2. `werkzeuge/senden.mjs` schickt einen Web-Push (VAPID) mit nur `{ typ, zeit }` an das Abo im Secret `PUSH_ABO`.
 3. Der Service Worker (`sw.js`) baut den Text selbst aus dem lokalen Stand („heute Nr. 4“, „Du sitzt seit …“). Nichts Persönliches verlässt das iPhone.
 
-Secrets: `VAPID_PRIVATE_KEY` (gesetzt), `PUSH_ABO` (trägt Wolfgang ein). Der öffentliche Schlüssel steht in `js/konfig.js`.
+Secrets: `VAPID_PRIVATE_KEY` (gesetzt), `PUSH_ABO` (trägst du ein, siehe EINRICHTEN.md). Der öffentliche Schlüssel steht in `js/konfig.js`.
 
 ## Lokal starten und testen
 ```

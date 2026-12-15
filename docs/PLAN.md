@@ -17,7 +17,7 @@ Private Web-App (PWA) fürs iPhone. Plain HTML/CSS/JS, keine Build-Kette. Daten 
 
 ## Entscheidungen (umkehrbar)
 - **Speicher:** `localStorage` in der App; Spiegel für den Service Worker in der Cache-API (Satz-Nr., letzte Dehnpause), damit die Mitteilung „heute Nr. X“ ohne Server kennt.
-- **Push ohne eigenen Server:** Die App zeigt das Push-Abo als Text; Wolfgang legt es als GitHub-Secret `PUSH_ABO` ab. Privater VAPID-Schlüssel nur als Secret `VAPID_PRIVATE_KEY`, öffentlicher in `js/konfig.js`.
+- **Push ohne eigenen Server:** Die App zeigt das Push-Abo als Text; du legst es als GitHub-Secret `PUSH_ABO` ab. Privater VAPID-Schlüssel nur als Secret `VAPID_PRIVATE_KEY`, öffentlicher in `js/konfig.js`.
 - **Zeitplan:** GitHub-cron läuft in UTC und oft verspätet. Je Ortszeit zwei cron-Zeilen (MEZ/MESZ); das Skript prüft anhand `github.event.schedule`, welche Zeile heute gilt, und schickt nur dann. Zeiten ändern = `erinnerungen.json` + `node werkzeuge/zeitplan.mjs`.
 - **„Später erinnern“:** iPhone-Web-Apps können keine Mitteilung selbst zeitversetzt planen. Daher: Erinnerung in 20 min, solange die App offen ist; sonst kommt die nächste geplante Dehnpause.
 - **Tests in Actions** nur über Tag `selbsttest-*` oder PR (spart Minuten); Erinnerungs-cron läuft erst ab `main`.
@@ -31,5 +31,5 @@ Private Web-App (PWA) fürs iPhone. Plain HTML/CSS/JS, keine Build-Kette. Daten 
 6. Push: Versandskript, Workflow, Zeitplan, Test gegen Attrappe, Selbsttest in Actions ✓
 7. `docs/EINRICHTEN.md`, README, Bildschirmfotos, Prüfer, PR
 
-## Rot (nur Wolfgang)
+## Veröffentlichen (nur der Repo-Besitzer entscheidet)
 Repo öffentlich / GitHub Pages einschalten = Veröffentlichung → Frage 🔴 im Protokoll. Free-Plan: Pages nur bei öffentlichem Repo; dann schaltet GitHub Zeitpläne nach 60 Tagen ohne Commit ab → Job `wachhalten` (ungeprüft).
