@@ -24,12 +24,12 @@ Private Web-App (PWA) fürs iPhone. Plain HTML/CSS/JS, keine Build-Kette. Daten 
 
 ## Etappen
 1. Plan (diese Datei) ✓
-2. App-Gerüst, Logik + Tests, Startseite
-3. Abendübung (Sinn für Sinn, Zeitgeber, Tagebuch, Rotation, rückwärts, Satz erfüllt)
-4. Dehnpause (3 Übungen, 30-s-Zeitgeber, Erledigt/Später)
-5. Service Worker, Manifest, Icons, Sicherung/Wiederherstellung
-6. Push: Versandskript, Workflow, Zeitplan, Test gegen Attrappe, Selbsttest in Actions
+2. App-Gerüst, Logik + Tests, Startseite ✓
+3. Abendübung (Sinn für Sinn, Zeitgeber, Tagebuch, Rotation, rückwärts, Satz erfüllt) ✓
+4. Dehnpause (3 Übungen, 30-s-Zeitgeber, Erledigt/Später) ✓
+5. Service Worker, Manifest, Icons, Sicherung/Wiederherstellung ✓
+6. Push: Versandskript, Workflow, Zeitplan, Test gegen Attrappe, Selbsttest in Actions ✓
 7. `docs/EINRICHTEN.md`, README, Bildschirmfotos, Prüfer, PR
 
 ## Rot (nur Wolfgang)
-Repo öffentlich / GitHub Pages einschalten = Veröffentlichung → Frage 🔴 im Protokoll.
+Repo öffentlich / GitHub Pages einschalten = Veröffentlichung → Frage 🔴 im Protokoll. Free-Plan: Pages nur bei öffentlichem Repo; dann schaltet GitHub Zeitpläne nach 60 Tagen ohne Commit ab → Job `wachhalten` (ungeprüft).
