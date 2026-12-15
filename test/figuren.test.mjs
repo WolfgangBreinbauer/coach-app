@@ -25,6 +25,21 @@ test('Jede Übung hat ein Übungsbild: Start blass, Ende kräftig, Pfeil oder Hi
   assert.equal(Object.keys(FIGUREN).length, L.UEBUNGEN.length, 'Bild ohne Übung');
 });
 
+test('Start und Ende unterscheiden sich, nichts ragt über den Bildrand', () => {
+  const zahlen = (s) => (s.match(/-?\d+(\.\d+)?/g) || []).map(Number);
+  for (const key of Object.keys(FIGUREN)) {
+    const svg = figurSVG(key);
+    const start = svg.match(/<g class="start">(.*?)<\/g><g class="ende">/)[1];
+    const ende = svg.match(/<g class="ende">(.*?)<\/g>(<path class="pfeil"|<text|<\/svg>)/)[1];
+    assert.notEqual(start.replace(/class="(start|ende)"/g, ''), ende.replace(/class="(start|ende)"/g, ''), `Start = Ende: ${key}`);
+    const punkte = [...svg.matchAll(/ d="([^"]+)"/g)].filter((m) => !/[a-z]/.test(m[1])).flatMap((m) => zahlen(m[1].replace(/[MLQZ]/g, ' ')));
+    for (let i = 0; i + 1 < punkte.length; i += 2) {
+      assert.ok(punkte[i] >= 6 && punkte[i] <= 114, `${key}: x ${punkte[i]} außerhalb`);
+      assert.ok(punkte[i + 1] >= 8 && punkte[i + 1] <= 116, `${key}: y ${punkte[i + 1]} außerhalb`);
+    }
+  }
+});
+
 test('Pfeile: jeder Pfeil hat eine Spitze, doppelte zwei', () => {
   for (const [key, f] of Object.entries(FIGUREN)) {
     const svg = figurSVG(key);

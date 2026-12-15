@@ -73,7 +73,7 @@ export const FIGUREN = {
     pfeile: [{ p: 'knieL', um: 'hueftL', plus: 5 }], text: 'je Seite' },
   beinpendel: { ansicht: 'seite', ding: stuhl(88, false), a: { osL: -32, usL: 8, oaR: -82, oaL: -82 }, b: { osL: 30, oaR: -82, oaL: -82 },
     pfeile: [{ p: 'fussL', um: 'hueftL', plus: 2, doppelt: true }], text: 'je Seite' },
-  hueftkreisen: { ansicht: 'vorn', a: { oaL: 40, uaL: -100, oaR: -40, uaR: 100 }, b: { oaL: 40, uaL: -100, oaR: -40, uaR: 100 },
+  hueftkreisen: { ansicht: 'vorn', a: { dx: -4, torso: 4, oaL: 40, uaL: -100, oaR: -40, uaR: 100 }, b: { dx: 3, torso: -3, oaL: 40, uaL: -100, oaR: -40, uaR: 100 },
     pfeile: [{ kreis: [60, 73, 22, 6, 200, 520] }], text: 'beide Richtungen' },
 };
 
@@ -234,7 +234,7 @@ export function figurSVG(key) {
   if (f.ansicht === 'gesicht') return gesicht().replace(/\n\s*/g, '');
   const a = { ...NULL, ...(f.sitzen ? SITZEN : {}), ...f.a }, b = { ...NULL, ...(f.sitzen ? SITZEN : {}), ...f.b };
   const A = koerper(f, a), B = koerper(f, b);
-  const svg = `<svg class="figur" viewBox="6 8 108 108" role="img" aria-label="Übungsbild: Starthaltung blass, Endhaltung kräftig, Pfeil zeigt die Bewegung">
+  const svg = `<svg class="figur" viewBox="6 8 108 108" role="img" aria-label="Übungsbild: Starthaltung blass, Endhaltung kräftig, Pfeil zeigt die Bewegung${f.text ? `, ${f.text}` : ''}">
     <line class="boden" x1="8" y1="${BODEN + 1.5}" x2="112" y2="${BODEN + 1.5}"/>${f.ding || ''}
     ${haltung(f, a, 'start')}${haltung(f, b, 'ende')}
     ${(f.pfeile || []).map((pf) => pfeil(pf, A, B)).join('')}
