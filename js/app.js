@@ -2,6 +2,7 @@
 import * as L from './logik.js';
 import { BAUSTEINE } from './bausteine.js';
 import { VAPID_PUBLIC_KEY } from './konfig.js';
+import { figurSVG } from './figuren.js';
 
 const T = globalThis.CoachTexte;
 const app = document.getElementById('app');
@@ -82,8 +83,8 @@ function wacheFrei() { try { wache?.release(); } catch { /* egal */ } wache = nu
 
 // ---------- Zeitgeber ----------
 const UMFANG = 2 * Math.PI * 45;
-function ringHTML(sek, gruen = false, zaehlerText = '') {
-  return `<button class="ring${gruen ? ' gruen' : ''}" data-aktion="zaehlen" aria-label="${gruen ? 'Zeitgeber' : 'Tippen zählt ein Detail'}">
+function ringHTML(sek, gruen = false, zaehlerText = '', klein = false) {
+  return `<button class="ring${gruen ? ' gruen' : ''}${klein ? ' klein' : ''}" data-aktion="zaehlen" aria-label="${gruen ? 'Zeitgeber' : 'Tippen zählt ein Detail'}">
     <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bahn" cx="50" cy="50" r="45"/>
     <circle class="lauf" cx="50" cy="50" r="45" stroke-dasharray="${UMFANG.toFixed(2)}" stroke-dashoffset="0"/></svg>
     <span class="innen"><span class="zeit">${mmss(sek)}</span><span class="zaehler">${zaehlerText}</span></span></button>`;
@@ -211,6 +212,7 @@ function ansichtDehnen() {
         <h1>${min >= 20 ? `Du sitzt seit ${T.dauerText(min)}.` : 'Kurz raus aus dem Sessel.'}</h1>
         <p>So, jetzt aufstehen: 3 Übungen, je 30 Sekunden.</p>
         <p class="leise">${a.uebungen.map((u) => esc(u.name)).join(' · ')}</p>
+        ${z.dehnen.hinweisGesehen ? '' : `<p class="karte klein">${L.SICHERHEITSHINWEIS}</p>`}
       </div>
       <div class="unten"><button class="haupt gruen" data-aktion="dehnen-los">Los – 3 × 30 s</button>
         <button class="breit" style="margin-top:10px" data-aktion="dehnen-spaeter">Später erinnern (${SPAETER_MIN} min)</button></div></div>`;
@@ -221,9 +223,10 @@ function ansichtDehnen() {
     return `<div class="ablauf">${zurueck}
       <div class="mitte">
         <p class="leise">Übung ${a.i + 1} von ${a.uebungen.length}</p>
-        <p class="sinn-name">${esc(u.name)}</p>
+        <div class="figur-rahmen">${figurSVG(u.key)}</div>
+        <p class="sinn-name klein">${esc(u.name)}</p>
         <p class="frage">${esc(u.text)}</p>
-        ${ringHTML(L.UEBUNG_SEKUNDEN, true)}
+        ${ringHTML(L.UEBUNG_SEKUNDEN, true, '', true)}
       </div>
       <div class="unten reihe"><button data-aktion="pause">Pause</button>
         <button class="haupt gruen" data-aktion="dehnen-weiter">${letzte ? 'Fertig' : 'Nächste Übung'}</button></div></div>`;
@@ -357,7 +360,9 @@ const AKTIONEN = {
     if (el) el.textContent = `${ablauf.zaehler} / ${s.ziel}${ablauf.zaehler >= s.ziel ? ' ✓' : ' · tippen zählt'}`;
   },
   pause() { uhrPause(); },
-  'dehnen-los'() { tonBereit(); wachHalten(); ablauf.schritt = 'uebung'; ablauf.i = 0; zeichnen(); uhrStarten(L.UEBUNG_SEKUNDEN); },
+  'dehnen-los'() {
+    if (!z.dehnen.hinweisGesehen) speichern({ ...z, dehnen: { ...z.dehnen, hinweisGesehen: true } });
+    tonBereit(); wachHalten(); ablauf.schritt = 'uebung'; ablauf.i = 0; zeichnen(); uhrStarten(L.UEBUNG_SEKUNDEN); },
   'dehnen-weiter'() {
     if (ablauf.i < ablauf.uebungen.length - 1) { ablauf.i++; zeichnen(); uhrStarten(L.UEBUNG_SEKUNDEN); }
     else { uhrStoppen(); wacheFrei(); speichern(L.dehnenErledigen(z)); ablauf.schritt = 'fertig'; zeichnen(); }

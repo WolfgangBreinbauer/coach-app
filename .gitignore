@@ -5,3 +5,6 @@ vapid*.json
 abo*.json
 sicherung*.json
 coach-sicherung*.json
+
+# lokale Worktrees der Arbeiter
+.claude/worktrees/
