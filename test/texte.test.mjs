@@ -36,3 +36,14 @@ test('Dauertexte', () => {
 test('Test-Mitteilung', () => {
   assert.equal(T.mitteilung('test').tag, 'test');
 });
+
+test('Spiegel vom Vortag: erledigt → heute der Morgen-Satz, offen → derselbe', () => {
+  const jetzt = new Date(2026, 11, 16, 21, 30);
+  const erl = { datum: '2026-12-15', abend: { hatSaetze: true, erledigt: true, heuteNr: 3, richtung: 'vorwaerts', morgenNr: 3, morgenRichtung: 'rueckwaerts' } };
+  assert.equal(T.mitteilung('abend', erl, jetzt).title, 'Zeit für deinen Satz, heute Nr. 3');
+  assert.match(T.mitteilung('abend', erl, jetzt).body, /rückwärts/);
+  const offen = { datum: '2026-12-14', abend: { hatSaetze: true, erledigt: false, heuteNr: 7, richtung: 'vorwaerts', morgenNr: 8 } };
+  assert.equal(T.mitteilung('abend', offen, jetzt).title, 'Zeit für deinen Satz, heute Nr. 7');
+  const heute = { datum: '2026-12-16', abend: { hatSaetze: true, erledigt: true, heuteNr: 7, morgenNr: 8 } };
+  assert.equal(T.mitteilung('abend', heute, jetzt).title, 'Heute schon erledigt');
+});

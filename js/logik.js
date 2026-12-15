@@ -197,7 +197,7 @@ export function swZustand(z, jetzt = new Date()) {
   return {
     datum: d,
     abend: { hatSaetze: z.saetze.length > 0, erledigt: u.erledigt, heuteNr: u.heute?.nr ?? null,
-      richtung: u.heute?.richtung ?? 'vorwaerts', morgenNr: u.morgen?.nr ?? null },
+      richtung: u.heute?.richtung ?? 'vorwaerts', morgenNr: u.morgen?.nr ?? null, morgenRichtung: u.morgen?.richtung ?? 'vorwaerts' },
     dehnen: { letzte: z.dehnen.letzte, arbeitsbeginn: z.dehnen.arbeitsbeginn, heute: dehnenHeute(z, d) },
   };
 }

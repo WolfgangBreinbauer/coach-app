@@ -28,6 +28,21 @@
     return Math.max(0, Math.round((jetzt - beginn) / 60000));
   }
 
+  function tagText(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  // Der Spiegel stammt vom letzten Öffnen der App. Ist er von einem früheren Tag:
+  // war der Abend damals erledigt, ist heute der damalige „morgen“-Satz dran, sonst noch derselbe.
+  function aufHeute(z, jetzt) {
+    if (!z || !z.abend || !z.datum || z.datum === tagText(jetzt)) return z;
+    const a = z.abend;
+    const neu = a.erledigt
+      ? { hatSaetze: a.hatSaetze, erledigt: false, heuteNr: a.morgenNr, richtung: a.morgenRichtung || 'vorwaerts' }
+      : { hatSaetze: a.hatSaetze, erledigt: false, heuteNr: a.heuteNr, richtung: a.richtung };
+    return Object.assign({}, z, { datum: tagText(jetzt), abend: neu });
+  }
+
   function abend(z) {
     const a = (z && z.abend) || {};
     if (!a.hatSaetze) {
@@ -47,10 +62,10 @@
   }
 
   function mitteilung(typ, z, jetzt) {
-    if (typ === 'abend') return Object.assign(abend(z), { url: './#abend', tag: 'abend' });
+    if (typ === 'abend') return Object.assign(abend(aufHeute(z, jetzt || new Date())), { url: './#abend', tag: 'abend' });
     if (typ === 'dehnen') return Object.assign(dehnen(z, jetzt), { url: './#dehnen', tag: 'dehnen' });
     return { title: 'Coach', body: 'Test: Mitteilungen kommen an. Passt.', url: './', tag: 'test' };
   }
 
-  g.CoachTexte = { mitteilung: mitteilung, abend: abend, dehnen: dehnen, dauerText: dauerText, sitzMinuten: sitzMinuten };
+  g.CoachTexte = { mitteilung: mitteilung, abend: abend, dehnen: dehnen, dauerText: dauerText, sitzMinuten: sitzMinuten, aufHeute: aufHeute };
 })(typeof self !== 'undefined' ? self : globalThis);
