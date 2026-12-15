@@ -116,3 +116,10 @@ test('ergaenze repariert Teilstände', () => {
   assert.equal(z.abend.dauerMin, 20);
   assert.deepEqual(z.verlauf, { abend: {}, dehnen: {} });
 });
+
+test('Feld vor dem aktuellen Satz geleert: Rotation bleibt beim selben Satz', () => {
+  let z = mitSaetzen(4);
+  z.abend.naechster = 2;                     // Beispielsatz 3 ist dran
+  z = L.saetzeSetzen(z, ['Beispielsatz 1', '', 'Beispielsatz 3', 'Beispielsatz 4'], '2026-12-15');
+  assert.equal(L.aktuellerSatz(z).text, 'Beispielsatz 3');
+});

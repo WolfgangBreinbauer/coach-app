@@ -370,10 +370,11 @@ const AKTIONEN = {
   },
   'saetze-speichern'() { saetzeAusFeldern(); hinweis('Gespeichert.'); zeichnen(); },
   erfuellt(b) {
-    const alt = app.querySelector(`textarea[data-satz="${b.dataset.i}"]`)?.value.trim();
+    const felder = [...app.querySelectorAll('textarea[data-satz]')];
+    const feld = Number(b.dataset.i);
+    if (!felder[feld]?.value.trim()) return;
+    const i = felder.slice(0, feld).filter((t) => t.value.trim()).length;   // Position nach dem Speichern (leere Felder fallen weg)
     saetzeAusFeldern();
-    const i = z.saetze.findIndex((s) => s.text === alt);
-    if (i < 0) return;
     const neu = prompt(`Satz Nr. ${i + 1} ist erfüllt – stark!\n\nNeuer Satz für diese Stelle (leer lassen = Stelle frei machen):`, '');
     if (neu === null) return;
     speichern(L.satzErfuellen(z, i, neu, heute()));

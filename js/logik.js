@@ -166,7 +166,11 @@ export function saetzeSetzen(z, texte, datum) {
   const alt = z.saetze;
   neu.saetze = texte.map((t) => t.trim()).filter(Boolean).slice(0, MAX_SAETZE)
     .map((t, i) => (alt[i] && alt[i].text === t ? alt[i] : { text: t, seit: datum }));
-  if (neu.abend.naechster >= neu.saetze.length) neu.abend.naechster = 0;
+  // Rotation bleibt beim selben Satz, auch wenn davor ein Feld geleert wurde.
+  const aktuell = alt[z.abend.naechster]?.text;
+  const pos = aktuell === undefined ? -1 : neu.saetze.findIndex((s) => s.text === aktuell);
+  if (pos >= 0) neu.abend.naechster = pos;
+  else if (neu.abend.naechster >= neu.saetze.length) neu.abend.naechster = 0;
   return neu;
 }
 

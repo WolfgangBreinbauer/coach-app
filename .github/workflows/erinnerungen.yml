@@ -51,7 +51,7 @@ jobs:
   # Öffentliche Repos: GitHub schaltet Zeitpläne nach 60 Tagen ohne Commit ab.
   # Das erneute „Einschalten“ per API setzt die Frist zurück (Weg wie keepalive-workflow; ungeprüft).
   wachhalten:
-    if: github.event_name == 'schedule'
+    if: github.event_name == 'schedule' && !github.event.repository.private
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:

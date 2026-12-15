@@ -2,7 +2,8 @@
 
 Dauer: ca. 15 Minuten. Du brauchst das iPhone (iOS 16.4 oder neuer) und einmal GitHub (geht auch am iPhone in Safari).
 
-> **Vorher:** Die App muss im Netz erreichbar sein (GitHub Pages). Das schaltest du selbst ein – siehe ganz unten „Veröffentlichen“.
+> **Vorher (einmalig):** 1. Den Pull Request des Zweigs `claude/A-20261215-05` nach `main` mergen – erst dann gibt es unter Actions den Workflow „Erinnerungen“ und die Zeitpläne laufen.
+> 2. Die App im Netz erreichbar machen (GitHub Pages) – das schaltest du selbst ein, siehe ganz unten „Veröffentlichen“.
 > Adresse danach: **https://wolfgangbreinbauer.github.io/coach-app/**
 
 ## 1. Auf den Home-Bildschirm
