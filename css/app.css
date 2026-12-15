@@ -157,7 +157,7 @@ body.vollbild main { padding-bottom: calc(var(--unten) + 18px); }
 .figur .etikett { fill: var(--fig-text); stroke: none; font: 600 8.5px -apple-system, system-ui, sans-serif; text-anchor: end; }
 .figur .kopf { fill: var(--fig); }
 .figur .mund { stroke: var(--fig-grund); stroke-width: 3; }
-.figur .weiss { fill: var(--fig-grund); }
+.figur .sklera { fill: var(--fig-grund); }
 .figur .pup { fill: var(--fig); }
 .sinn-name.klein { font-size: 26px; }
 .ring.klein { width: min(40vw, 150px, 19vh); margin: 10px auto 4px; }

@@ -216,7 +216,7 @@ function pfeil(pf, A, B) {
 }
 
 function gesicht() {
-  const auge = (x) => `<ellipse class="weiss" cx="${x}" cy="52" rx="11" ry="7.5"/>`;
+  const auge = (x) => `<ellipse class="sklera" cx="${x}" cy="52" rx="11" ry="7.5"/>`;
   const pupille = (x, k) => `<circle class="${k}" cx="${x}" cy="52" r="4"/>`;
   const sp = [P(42, 72), P(78, 72)];
   return `<svg class="figur" viewBox="6 8 108 108" role="img" aria-label="Übungsbild: Augen bewegen">
