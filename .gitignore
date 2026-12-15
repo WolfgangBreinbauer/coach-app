@@ -1,0 +1,7 @@
+node_modules/
+*.local.*
+.env
+vapid*.json
+abo*.json
+sicherung*.json
+coach-sicherung*.json
