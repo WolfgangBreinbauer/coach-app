@@ -9,17 +9,46 @@ test('20–24 Übungen, jeder Bereich vertreten, Schlüssel eindeutig', () => {
   assert.equal(new Set(L.UEBUNGEN.map((u) => u.key)).size, L.UEBUNGEN.length);
 });
 
-test('Jede Übung hat eine Figur mit Animation', () => {
+test('Jede Übung hat ein Übungsbild: Start blass, Ende kräftig, Pfeil oder Hinweis', () => {
   for (const u of L.UEBUNGEN) {
-    assert.ok(FIGUREN[u.key], `Figur fehlt: ${u.key}`);
+    assert.ok(FIGUREN[u.key], `Bild fehlt: ${u.key}`);
     const svg = figurSVG(u.key);
     assert.match(svg, /^<svg class="figur"/, u.key);
-    assert.match(svg, /@keyframes/, `keine Animation: ${u.key}`);
-    assert.match(svg, /prefers-reduced-motion/, u.key);
+    assert.match(svg, /<g class="start">/, `Starthaltung fehlt: ${u.key}`);
+    assert.match(svg, /<g class="ende">/, `Endhaltung fehlt: ${u.key}`);
+    assert.ok(/class="pfeil"/.test(svg) || /class="etikett"/.test(svg), `kein Pfeil/Hinweis: ${u.key}`);
+    assert.ok(!/NaN|undefined/.test(svg), `Rechenfehler: ${u.key}`);
+    assert.ok(!/@keyframes|animation/.test(svg), `Standbild erwartet: ${u.key}`);
     assert.ok(svg.length < 6000, `${u.key} zu groß (${svg.length})`);
-    assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(svg), `externer Verweis: ${u.key}`);
+    assert.ok(!/https?:\/\/|<image|xlink:href/.test(svg), `externer Verweis/Bild: ${u.key}`);
   }
-  assert.equal(Object.keys(FIGUREN).length, L.UEBUNGEN.length, 'Figur ohne Übung');
+  assert.equal(Object.keys(FIGUREN).length, L.UEBUNGEN.length, 'Bild ohne Übung');
+});
+
+test('Start und Ende unterscheiden sich, nichts ragt über den Bildrand', () => {
+  const zahlen = (s) => (s.match(/-?\d+(\.\d+)?/g) || []).map(Number);
+  for (const key of Object.keys(FIGUREN)) {
+    const svg = figurSVG(key);
+    const start = svg.match(/<g class="start">(.*?)<\/g><g class="ende">/)[1];
+    const ende = svg.match(/<g class="ende">(.*?)<\/g>(<path class="pfeil"|<text|<\/svg>)/)[1];
+    assert.notEqual(start.replace(/class="(start|ende)"/g, ''), ende.replace(/class="(start|ende)"/g, ''), `Start = Ende: ${key}`);
+    const punkte = [...svg.matchAll(/ d="([^"]+)"/g)].filter((m) => !/[a-z]/.test(m[1])).flatMap((m) => zahlen(m[1].replace(/[MLQZ]/g, ' ')));
+    for (let i = 0; i + 1 < punkte.length; i += 2) {
+      assert.ok(punkte[i] >= 6 && punkte[i] <= 114, `${key}: x ${punkte[i]} außerhalb`);
+      assert.ok(punkte[i + 1] >= 8 && punkte[i + 1] <= 116, `${key}: y ${punkte[i + 1]} außerhalb`);
+    }
+  }
+});
+
+test('Pfeile: jeder Pfeil hat eine Spitze, doppelte zwei', () => {
+  for (const [key, f] of Object.entries(FIGUREN)) {
+    const svg = figurSVG(key);
+    const pfeile = (svg.match(/class="pfeil"/g) || []).length;
+    const spitzen = (svg.match(/class="spitze"/g) || []).length;
+    const soll = (f.pfeile || []).reduce((n, p) => n + (p.doppelt ? 2 : 1), 0) + (key === 'augen' ? 2 : 0);
+    assert.equal(pfeile, (f.pfeile || []).length + (key === 'augen' ? 1 : 0), key);
+    assert.equal(spitzen, soll, key);
+  }
 });
 
 test('Ausgewogen: je Pause oben · mitte · unten', () => {
