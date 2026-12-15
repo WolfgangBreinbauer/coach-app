@@ -31,7 +31,7 @@ const SITZ = '<path class="ding" d="M40 94h26v4H40zM40 62h3v36h-3zM42 98h3v14h-3
 // Pfeile: {p, um, plus} = Bogen um ein Gelenk · {p, bogen, v} = gebogener Pfeil von p(Start) nach p(Ende)
 // · {kreis:[x,y,rx,ry,von,bis]} = Ellipsenbogen · doppelt = Spitze an beiden Enden
 export const FIGUREN = {
-  nacken: { ansicht: 'vorn', a: {}, b: { kopf: 30 }, pfeile: [{ p: 'kopfO', um: 'hals', plus: 5 }], text: 'je Seite' },
+  nacken: { ansicht: 'vorn', a: {}, b: { kopf: 36 }, pfeile: [{ p: 'kopfO', um: 'hals', plus: 5 }], text: 'je Seite' },
   kinn: { ansicht: 'seite', a: {}, b: { kopf: 48 }, pfeile: [{ p: 'nase', um: 'hals', plus: 4 }] },
   schulterheben: { ansicht: 'vorn', a: {}, b: { sh: -6 },
     pfeile: [{ p: 'schulterL', bogen: 0, v: [-9, 0], min: 13 }, { p: 'schulterR', bogen: 0, v: [9, 0], min: 13 }] },
@@ -39,7 +39,7 @@ export const FIGUREN = {
     pfeile: [{ kreis: [60, 46, 10, 10, 15, -285] }], text: 'nach hinten' },
   brust: { ansicht: 'seite', a: { oaL: 12, oaR: 12 }, b: { oaL: 48, oaR: 48, torso: -8, kopf: -10 },
     pfeile: [{ p: 'handL', um: 'schulterL', plus: 5 }] },
-  brustwand: { ansicht: 'seite', ding: WAND_L, a: { oaL: 92, oaR: 0 }, b: { oaL: 100, oaR: 0, torso: 12, kopf: 6 },
+  brustwand: { ansicht: 'seite', ding: WAND_L, a: { dx: -5, oaL: 92, oaR: 0 }, b: { dx: -9, oaL: 90, oaR: 0, torso: 12, kopf: 6 },
     pfeile: [{ p: 'kopfO', um: 'huefte', plus: 5 }], text: 'je Seite' },
   handgelenk: { ansicht: 'seite', a: { oaL: -88, oaR: -88 }, b: { oaL: -88, oaR: -88, hdL: -75, hdR: -75 },
     pfeile: [{ p: 'fingerL', um: 'handL', plus: 4 }], text: 'je Seite' },
@@ -56,23 +56,23 @@ export const FIGUREN = {
     pfeile: [{ p: 'handL', um: 'schulterL', plus: 5 }, { p: 'handR', um: 'schulterR', plus: 5 }] },
   tisch: { ansicht: 'seite', ding: TISCH_R, a: { torso: 50, oaL: 225, oaR: 225, dx: -16 }, b: { torso: 80, oaL: 205, oaR: 205, dx: -22 },
     pfeile: [{ p: 'kopfO', um: 'huefte', plus: 6 }] },
-  wandstuetz: { ansicht: 'seite', ding: WAND_R, a: { lean: 22, oaL: -92, oaR: -92 }, b: { lean: 31, oaL: -50, uaL: -70, oaR: -50, uaR: -70 },
+  wandstuetz: { ansicht: 'seite', ding: WAND_R, a: { dx: -18, lean: 22, oaL: -92, oaR: -92 }, b: { dx: -18, lean: 31, oaL: -50, uaL: -70, oaR: -50, uaR: -70 },
     pfeile: [{ p: 'kopfO', v: [0, -9], min: 16, doppelt: true }], text: 'beugen – strecken' },
   huefte: { ansicht: 'seite', a: { dy: 5, osL: -40, usL: 40, osR: 38, fuR: 30 }, b: { dy: 9, dx: 2, osL: -50, usL: 50, osR: 45, fuR: 38, torso: -4 },
     pfeile: [{ p: 'huefte', bogen: 3, v: [10, 0], min: 13 }], text: 'je Seite' },
   kniebeuge: { ansicht: 'seite', ding: stuhl(26, false), a: { oaL: -20, oaR: -20 },
     b: { dx: -9, dy: 16.6, osL: -70, usL: 100, osR: -70, usR: 100, torso: 30, oaL: -80, oaR: -80 },
     pfeile: [{ p: 'huefte', bogen: 7, v: [-11, 0], doppelt: true }] },
-  waden: { ansicht: 'seite', ding: WAND_R, a: { lean: 10, oaL: -95, oaR: -95, osR: 22 }, b: { lean: 18, oaL: -95, oaR: -95, osR: 30, fuR: 8 },
+  waden: { ansicht: 'seite', ding: WAND_R, a: { dx: -12, lean: 10, oaL: -95, oaR: -95, osR: 22 }, b: { dx: -14, lean: 18, oaL: -95, oaR: -95, osR: 30, fuR: 8 },
     pfeile: [{ p: 'huefte', bogen: -3, v: [2, -8], min: 14 }], text: 'je Seite' },
   wadenheben: { ansicht: 'seite', ding: stuhl(88, false), a: { oaL: -82, oaR: -82 }, b: { oaL: -80, oaR: -80, dy: -6, fuL: 38, fuR: 38 },
-    pfeile: [{ p: 'ferseL', bogen: 0, v: [-6, 0], min: 12, doppelt: true }], text: 'hoch – runter' },
+    pfeile: [{ p: 'ferseL', bogen: 0, v: [-6, -3], min: 12, doppelt: true }], text: 'hoch – runter' },
   oberschenkel: { ansicht: 'seite', ding: WAND_R, a: { oaL: -88, oaR: -88, usL: 70 }, b: { oaL: -88, oaR: -88, osL: 6, usL: 150 },
     pfeile: [{ p: 'fussL', um: 'knieL', plus: 5 }], text: 'je Seite' },
   einbein: { ansicht: 'seite', a: { oaL: 15, oaR: -15 }, b: { osL: -85, usL: 85, oaL: 25, oaR: -25 },
     pfeile: [{ p: 'knieL', um: 'hueftL', plus: 5 }], text: 'je Seite' },
   beinpendel: { ansicht: 'seite', ding: stuhl(88, false), a: { osL: -32, usL: 8, oaR: -82, oaL: -82 }, b: { osL: 30, oaR: -82, oaL: -82 },
-    pfeile: [{ p: 'fussL', um: 'hueftL', plus: 6, doppelt: true }], text: 'je Seite' },
+    pfeile: [{ p: 'fussL', um: 'hueftL', plus: 2, doppelt: true }], text: 'je Seite' },
   hueftkreisen: { ansicht: 'vorn', a: { oaL: 40, uaL: -100, oaR: -40, uaR: 100 }, b: { oaL: 40, uaL: -100, oaR: -40, uaR: 100 },
     pfeile: [{ kreis: [60, 73, 22, 6, 200, 520] }], text: 'beide Richtungen' },
 };
@@ -219,12 +219,12 @@ function gesicht() {
   const auge = (x) => `<ellipse class="weiss" cx="${x}" cy="52" rx="11" ry="7.5"/>`;
   const pupille = (x, k) => `<circle class="${k}" cx="${x}" cy="52" r="4"/>`;
   const sp = [P(42, 72), P(78, 72)];
-  return `<svg class="figur" viewBox="0 0 120 120" role="img" aria-label="Übungsbild: Augen bewegen">
+  return `<svg class="figur" viewBox="6 8 108 108" role="img" aria-label="Übungsbild: Augen bewegen">
     <circle class="kopf" cx="60" cy="58" r="40"/><path class="mund" d="M46 84q14 7 28 0"/>
     ${auge(44)}${auge(76)}<g class="start">${pupille(37, 'pup')}${pupille(69, 'pup')}</g>
     <g class="ende">${pupille(51, 'pup')}${pupille(83, 'pup')}</g>
     ${pfeilLinie([sp[0], P(60, 74.5), sp[1]].flatMap((q, i, a) => (i ? [P((a[i - 1].x + q.x) / 2, (a[i - 1].y + q.y) / 2), q] : [q])), true)}
-    <text class="etikett" x="114" y="11">links – rechts</text></svg>`;
+    <text class="etikett" x="111" y="17">links – rechts</text></svg>`;
 }
 
 // SVG-Text für eine Übung: Requisiten · Start (blass) · Ende (kräftig) · Pfeile · Hinweis
@@ -234,10 +234,10 @@ export function figurSVG(key) {
   if (f.ansicht === 'gesicht') return gesicht().replace(/\n\s*/g, '');
   const a = { ...NULL, ...(f.sitzen ? SITZEN : {}), ...f.a }, b = { ...NULL, ...(f.sitzen ? SITZEN : {}), ...f.b };
   const A = koerper(f, a), B = koerper(f, b);
-  const svg = `<svg class="figur" viewBox="0 0 120 120" role="img" aria-label="Übungsbild: Starthaltung blass, Endhaltung kräftig, Pfeil zeigt die Bewegung">
+  const svg = `<svg class="figur" viewBox="6 8 108 108" role="img" aria-label="Übungsbild: Starthaltung blass, Endhaltung kräftig, Pfeil zeigt die Bewegung">
     <line class="boden" x1="8" y1="${BODEN + 1.5}" x2="112" y2="${BODEN + 1.5}"/>${f.ding || ''}
     ${haltung(f, a, 'start')}${haltung(f, b, 'ende')}
     ${(f.pfeile || []).map((pf) => pfeil(pf, A, B)).join('')}
-    ${f.text ? `<text class="etikett" x="114" y="11">${f.text}</text>` : ''}</svg>`;
+    ${f.text ? `<text class="etikett" x="111" y="17">${f.text}</text>` : ''}</svg>`;
   return svg.replace(/\n\s*/g, '');
 }

@@ -139,7 +139,7 @@ body.vollbild main { padding-bottom: calc(var(--unten) + 18px); }
 /* Übungsbilder: Karte mit eigener Fläche; .hell = helle Fassung (Übungsblatt) */
 .figur-rahmen {
   --fig-grund: var(--flaeche); --fig: #e9eef6; --fig-ding: #34496b; --fig-pfeil: var(--dehnen); --fig-text: var(--leise);
-  width: min(62vw, 240px); aspect-ratio: 1; margin: 6px auto 0; padding: 4px;
+  width: min(62vw, 240px, 30vh); aspect-ratio: 1; margin: 6px auto 0; padding: 4px;
   background: var(--fig-grund); border: 1px solid var(--linie); border-radius: 16px;
 }
 .figur-rahmen.hell { --fig-grund: #ffffff; --fig: #253247; --fig-ding: #c9d2de; --fig-pfeil: #23866a; --fig-text: #5d6b80; border-color: #d5dbe4; }
@@ -160,6 +160,6 @@ body.vollbild main { padding-bottom: calc(var(--unten) + 18px); }
 .figur .weiss { fill: var(--fig-grund); }
 .figur .pup { fill: var(--fig); }
 .sinn-name.klein { font-size: 26px; }
-.ring.klein { width: min(40vw, 150px); margin: 14px auto 6px; }
+.ring.klein { width: min(40vw, 150px, 19vh); margin: 10px auto 4px; }
 .ring.klein .zeit { font-size: 32px; }
 @media (prefers-reduced-motion: reduce) { .ring .lauf { transition: none; } }
