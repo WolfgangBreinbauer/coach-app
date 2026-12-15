@@ -1,3 +1,32 @@
 # Coach
 
-Private Web-App (PWA) fürs iPhone: Abendübung und Dehnpausen.
+Private Web-App (PWA) fürs iPhone: erinnert per Mitteilung an die **Abendübung** (Satz-Übung Sinn für Sinn, Erfolgstagebuch) und an **Dehnpausen** am Arbeitstag. Plain HTML/CSS/JS ohne Build-Kette. Daten (Sätze, Tagebuch) bleiben nur auf dem Gerät.
+
+**Einrichten am iPhone:** [docs/EINRICHTEN.md](docs/EINRICHTEN.md) · **Aufbau/Entscheidungen:** [docs/PLAN.md](docs/PLAN.md)
+
+| Startseite | Abendübung | Dehnpause |
+|---|---|---|
+| ![](docs/bilder/1-startseite.jpg) | ![](docs/bilder/2-abend-sinn.jpg) | ![](docs/bilder/5-dehnpause-uebung.jpg) |
+
+## Wie die Erinnerungen ankommen
+1. GitHub Actions (`.github/workflows/erinnerungen.yml`) startet zu den Zeiten aus `erinnerungen.json` (cron in UTC, je Ortszeit zwei Zeilen für Winter/Sommer; `werkzeuge/zeitplan.mjs` wählt die richtige).
+2. `werkzeuge/senden.mjs` schickt einen Web-Push (VAPID) mit nur `{ typ, zeit }` an das Abo im Secret `PUSH_ABO`.
+3. Der Service Worker (`sw.js`) baut den Text selbst aus dem lokalen Stand („heute Nr. 4“, „Du sitzt seit …“). Nichts Persönliches verlässt das iPhone.
+
+Secrets: `VAPID_PRIVATE_KEY` (gesetzt), `PUSH_ABO` (trägst du ein, siehe EINRICHTEN.md). Der öffentliche Schlüssel steht in `js/konfig.js`.
+
+## Lokal starten und testen
+```
+npm install
+npm start          # http://localhost:8080
+npm test           # Logik, Texte, Zeitplan, Service Worker, Push gegen Attrappe
+```
+Selbsttest in Actions (echtes Secret gegen die Attrappe, keine Mitteilung): Tag `selbsttest-<n>` pushen oder PR öffnen.
+Handversand: Actions → **Erinnerungen** → Run workflow (geht erst, wenn der Workflow auf `main` liegt).
+
+## Erweitern
+Neuer Baustein (Wasser, Feierabend, Wochenrückblick …): Karte in `js/bausteine.js`, Ansicht in `js/app.js` (`ANSICHTEN`), Mitteilungstext in `js/texte.js`, Typ in `erinnerungen.json` und `werkzeuge/zeitplan.mjs` (`ladeKonfig`) zulassen.
+Nach Änderungen an App-Dateien `VERSION` in `sw.js` erhöhen, sonst sieht das iPhone die neue Fassung erst beim zweiten Öffnen.
+
+## Dateien
+`index.html` · `css/app.css` · `js/app.js` (Oberfläche) · `js/logik.js` (testbare Logik) · `js/texte.js` (Mitteilungstexte) · `js/bausteine.js` · `js/konfig.js` · `sw.js` · `manifest.webmanifest` · `icons/` (`werkzeuge/icons.py`) · `werkzeuge/` (Versand, Zeitplan, Attrappe, lokaler Server) · `test/`

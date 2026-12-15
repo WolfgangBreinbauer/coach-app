@@ -1,0 +1,31 @@
+# Tests + Versand an die Push-Attrappe mit dem echten Secret (keine Mitteilung am iPhone).
+# Läuft bei Pull Requests, per Hand und beim Tag selbsttest-* (spart Actions-Minuten).
+name: Selbsttest
+
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    tags: ['selbsttest-*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-fund --no-audit
+      - run: npm test
+      - name: Zeitplan passt zu erinnerungen.json
+        run: node werkzeuge/zeitplan.mjs --pruefen
+      - name: Versand mit echtem VAPID-Secret an die Attrappe
+        run: node werkzeuge/senden.mjs --selbsttest
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
