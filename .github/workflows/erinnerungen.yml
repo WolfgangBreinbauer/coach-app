@@ -1,0 +1,49 @@
+# Schickt die Erinnerungen per Web-Push. Zeitpläne laufen nur auf dem Standardzweig (main).
+# Zeiten ändern: erinnerungen.json, dann `node werkzeuge/zeitplan.mjs`.
+name: Erinnerungen
+
+on:
+  schedule:
+    # >>> zeitplan (erzeugt von werkzeuge/zeitplan.mjs – nicht von Hand ändern)
+    - cron: '30 8 * * *'
+    - cron: '30 9 * * *'
+    - cron: '0 12 * * *'
+    - cron: '0 13 * * *'
+    - cron: '0 14 * * *'
+    - cron: '0 15 * * *'
+    - cron: '30 19 * * *'
+    - cron: '30 20 * * *'
+    # <<< zeitplan
+  workflow_dispatch:
+    inputs:
+      typ:
+        description: 'Welche Mitteilung jetzt senden?'
+        type: choice
+        options: [test, abend, dehnen]
+        default: test
+
+permissions:
+  contents: read
+
+concurrency:
+  group: erinnerungen
+  cancel-in-progress: false
+
+jobs:
+  senden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-fund --no-audit
+      - name: Senden
+        run: node werkzeuge/senden.mjs
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_ABO: ${{ secrets.PUSH_ABO }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+          TYP: ${{ inputs.typ }}

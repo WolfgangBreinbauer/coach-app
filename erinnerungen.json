@@ -1,0 +1,10 @@
+{
+  "zeitzone": "Europe/Vienna",
+  "hinweis": "Ortszeiten. Nach jeder Änderung: node werkzeuge/zeitplan.mjs (schreibt die cron-Zeilen in .github/workflows/erinnerungen.yml).",
+  "erinnerungen": [
+    { "typ": "abend", "zeit": "21:30", "tage": "taeglich" },
+    { "typ": "dehnen", "zeit": "10:30", "tage": "mo-fr" },
+    { "typ": "dehnen", "zeit": "14:00", "tage": "mo-fr" },
+    { "typ": "dehnen", "zeit": "16:00", "tage": "mo-fr" }
+  ]
+}

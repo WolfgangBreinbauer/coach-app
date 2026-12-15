@@ -1,0 +1,220 @@
+// Reine Logik ohne Browser-Zugriff – wird von der App und von den Tests (node --test) genutzt.
+
+export const SPEICHER_SCHLUESSEL = 'coach.v1';
+export const VERSION = 1;
+export const MAX_SAETZE = 10;
+
+export const SINNE = [
+  { key: 'sehen', name: 'Sehen', ziel: 20, frage: 'Was siehst du, wenn es so weit ist? Farben, Licht, Menschen, Orte.' },
+  { key: 'hoeren', name: 'Hören', ziel: 20, frage: 'Was hörst du? Stimmen, Worte, Geräusche, Stille.' },
+  { key: 'fuehlen', name: 'Fühlen', ziel: 20, frage: 'Was spürst du? Im Körper, auf der Haut, im Bauch.' },
+  { key: 'riechen', name: 'Riechen', ziel: 10, frage: 'Was riechst du? Luft, Raum, Menschen, Essen.' },
+  { key: 'schmecken', name: 'Schmecken', ziel: 5, frage: 'Was schmeckst du? Ein Getränk, ein Essen, der Moment.' },
+];
+
+export const DAUER_MIN = 5;
+export const DAUER_MAX = 20;
+
+export const UEBUNGEN = [
+  { key: 'nacken', name: 'Nacken seitlich', text: 'Aufrecht stehen, Ohr langsam Richtung Schulter sinken lassen. 15 s je Seite, ruhig atmen.' },
+  { key: 'schultern', name: 'Schultern kreisen', text: 'Schultern groß nach hinten kreisen, dann nach vorn. Langsam, ohne Ruck.' },
+  { key: 'brust', name: 'Brust öffnen', text: 'Hände hinter dem Rücken verschränken, Brust nach vorn, Blick geradeaus.' },
+  { key: 'huefte', name: 'Hüfte vorn', text: 'Ausfallschritt, hinteres Knie leicht gebeugt, Becken nach vorn schieben. 15 s je Seite.' },
+  { key: 'seite', name: 'Seite strecken', text: 'Einen Arm über den Kopf, zur anderen Seite neigen. 15 s je Seite.' },
+  { key: 'drehen', name: 'Oberkörper drehen', text: 'Stehend die Hände an die Brust, Oberkörper langsam nach links und rechts drehen.' },
+  { key: 'handgelenk', name: 'Handgelenke', text: 'Arm nach vorn, Finger mit der anderen Hand sanft zurückziehen. Dann umgekehrt.' },
+  { key: 'waden', name: 'Waden', text: 'Hände an die Wand, ein Bein nach hinten, Ferse am Boden. 15 s je Seite.' },
+  { key: 'ruecken', name: 'Rücken rund', text: 'Hände auf die Oberschenkel, Rücken rund machen, dann wieder lang. Fünfmal.' },
+];
+export const UEBUNGEN_JE_PAUSE = 3;
+export const UEBUNG_SEKUNDEN = 30;
+
+// ---------- Datum ----------
+export function datumText(d = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+export function tagDavor(datum) {
+  const [j, m, t] = datum.split('-').map(Number);
+  return datumText(new Date(j, m - 1, t - 1));
+}
+
+export function uhrzeit(d = new Date()) {
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+// ---------- Zustand ----------
+export function neuerZustand() {
+  return {
+    version: VERSION,
+    saetze: [],          // [{ text, seit }]  – Index = Nr. - 1
+    erfuellt: [],        // [{ text, seit, erfuelltAm }]
+    abend: { naechster: 0, runde: 0, zweiterAbend: false, dauerMin: 10, ton: true },
+    tagebuch: [],        // [{ datum, nr, richtung, text }]
+    verlauf: { abend: {}, dehnen: {} },   // abend: { datum: { nr, richtung } }, dehnen: { datum: ['10:31', …] }
+    dehnen: { arbeitsbeginn: '08:00', letzte: null, uebungIndex: 0 },
+  };
+}
+
+// Ergänzt fehlende Felder (ältere Sicherungen, Teilstände).
+export function ergaenze(z) {
+  const n = neuerZustand();
+  const out = { ...n, ...(z || {}) };
+  out.abend = { ...n.abend, ...(z?.abend || {}) };
+  out.dehnen = { ...n.dehnen, ...(z?.dehnen || {}) };
+  out.verlauf = { abend: { ...(z?.verlauf?.abend || {}) }, dehnen: { ...(z?.verlauf?.dehnen || {}) } };
+  out.saetze = Array.isArray(z?.saetze) ? z.saetze.slice(0, MAX_SAETZE) : [];
+  out.erfuellt = Array.isArray(z?.erfuellt) ? z.erfuellt : [];
+  out.tagebuch = Array.isArray(z?.tagebuch) ? z.tagebuch : [];
+  out.abend.dauerMin = klemme(Number(out.abend.dauerMin) || 10, DAUER_MIN, DAUER_MAX);
+  if (out.saetze.length && out.abend.naechster >= out.saetze.length) out.abend.naechster = 0;
+  out.version = VERSION;
+  return out;
+}
+
+function klemme(x, a, b) { return Math.min(b, Math.max(a, x)); }
+
+// ---------- Abendübung ----------
+export function sinneFuer(richtung) {
+  return richtung === 'rueckwaerts' ? [...SINNE].reverse() : [...SINNE];
+}
+
+// Teilt die gewählte Dauer im Verhältnis der Zielzahlen auf (Sekunden, auf 5 s gerundet, mind. 20 s).
+export function zeitAufteilung(dauerMin, sinne = SINNE) {
+  const gesamt = klemme(dauerMin, DAUER_MIN, DAUER_MAX) * 60;
+  const summe = sinne.reduce((s, x) => s + x.ziel, 0);
+  return sinne.map((x) => Math.max(20, Math.round((gesamt * x.ziel) / summe / 5) * 5));
+}
+
+function richtungAus(z) {
+  return z.abend.zweiterAbend && z.abend.runde === 1 ? 'rueckwaerts' : 'vorwaerts';
+}
+
+// Welcher Satz ist als Nächstes dran (unabhängig vom Datum)?
+export function aktuellerSatz(z) {
+  if (!z.saetze.length) return null;
+  const i = z.abend.naechster % z.saetze.length;
+  return { nr: i + 1, text: z.saetze[i].text, richtung: richtungAus(z) };
+}
+
+function weiterschalten(abend, anzahl) {
+  const a = { ...abend };
+  if (a.zweiterAbend && a.runde === 0) {
+    a.runde = 1;
+  } else {
+    a.runde = 0;
+    a.naechster = anzahl ? (a.naechster + 1) % anzahl : 0;
+  }
+  return a;
+}
+
+export function abendErledigt(z, datum) {
+  return Boolean(z.verlauf.abend[datum]);
+}
+
+// Heute: offener oder erledigter Satz; morgen: der danach.
+export function abendUeberblick(z, datum) {
+  if (!z.saetze.length) return { heute: null, morgen: null, erledigt: false };
+  const erledigt = abendErledigt(z, datum);
+  const jetzt = aktuellerSatz(z);
+  if (erledigt) {
+    const v = z.verlauf.abend[datum];
+    return { heute: { nr: v.nr, text: z.saetze[v.nr - 1]?.text || '', richtung: v.richtung }, morgen: jetzt, erledigt };
+  }
+  const nach = { ...z, abend: weiterschalten(z.abend, z.saetze.length) };
+  return { heute: jetzt, morgen: aktuellerSatz(nach), erledigt };
+}
+
+export function abendAbschliessen(z, datum, tagebuchText = '') {
+  const s = aktuellerSatz(z);
+  if (!s) return z;
+  const neu = structuredClone(z);
+  const text = (tagebuchText || '').trim();
+  if (text) neu.tagebuch.push({ datum, nr: s.nr, richtung: s.richtung, text });
+  if (abendErledigt(z, datum)) return neu;   // zweites Mal am selben Tag: nur Tagebuch, Rotation bleibt
+  neu.verlauf.abend[datum] = { nr: s.nr, richtung: s.richtung };
+  neu.abend = weiterschalten(z.abend, z.saetze.length);
+  return neu;
+}
+
+// Tage in Folge mit erledigter Abendübung; zählt bis gestern, wenn heute noch offen ist.
+export function tageInFolge(verlaufAbend, heute) {
+  let tag = verlaufAbend[heute] ? heute : tagDavor(heute);
+  let n = 0;
+  while (verlaufAbend[tag]) { n++; tag = tagDavor(tag); }
+  return n;
+}
+
+export function satzErfuellen(z, index, neuerText, datum) {
+  const neu = structuredClone(z);
+  const alt = neu.saetze[index];
+  if (!alt) return z;
+  neu.erfuellt.push({ text: alt.text, seit: alt.seit, erfuelltAm: datum });
+  const t = (neuerText || '').trim();
+  if (t) neu.saetze[index] = { text: t, seit: datum };
+  else {
+    neu.saetze.splice(index, 1);
+    if (neu.abend.naechster > index) neu.abend.naechster--;
+    if (neu.abend.naechster >= neu.saetze.length) neu.abend.naechster = 0;
+  }
+  return neu;
+}
+
+export function saetzeSetzen(z, texte, datum) {
+  const neu = structuredClone(z);
+  const alt = z.saetze;
+  neu.saetze = texte.map((t) => t.trim()).filter(Boolean).slice(0, MAX_SAETZE)
+    .map((t, i) => (alt[i] && alt[i].text === t ? alt[i] : { text: t, seit: datum }));
+  if (neu.abend.naechster >= neu.saetze.length) neu.abend.naechster = 0;
+  return neu;
+}
+
+// ---------- Dehnpausen ----------
+export function uebungenFuer(z) {
+  const start = z.dehnen.uebungIndex % UEBUNGEN.length;
+  return Array.from({ length: UEBUNGEN_JE_PAUSE }, (_, k) => UEBUNGEN[(start + k) % UEBUNGEN.length]);
+}
+
+export function dehnenErledigen(z, jetzt = new Date()) {
+  const neu = structuredClone(z);
+  const d = datumText(jetzt);
+  neu.verlauf.dehnen[d] = [...(neu.verlauf.dehnen[d] || []), uhrzeit(jetzt)];
+  neu.dehnen.letzte = jetzt.toISOString();
+  neu.dehnen.uebungIndex = (z.dehnen.uebungIndex + UEBUNGEN_JE_PAUSE) % UEBUNGEN.length;
+  return neu;
+}
+
+export function dehnenHeute(z, datum) {
+  return (z.verlauf.dehnen[datum] || []).length;
+}
+
+// ---------- Service-Worker-Spiegel ----------
+// Nur das, was die Mitteilung braucht – keine Satztexte.
+export function swZustand(z, jetzt = new Date()) {
+  const d = datumText(jetzt);
+  const u = abendUeberblick(z, d);
+  return {
+    datum: d,
+    abend: { hatSaetze: z.saetze.length > 0, erledigt: u.erledigt, heuteNr: u.heute?.nr ?? null,
+      richtung: u.heute?.richtung ?? 'vorwaerts', morgenNr: u.morgen?.nr ?? null },
+    dehnen: { letzte: z.dehnen.letzte, arbeitsbeginn: z.dehnen.arbeitsbeginn, heute: dehnenHeute(z, d) },
+  };
+}
+
+// ---------- Sicherung ----------
+export function sicherungErstellen(z, jetzt = new Date()) {
+  return { app: 'coach', art: 'sicherung', erstellt: jetzt.toISOString(), zustand: z };
+}
+
+export function sicherungLesen(text) {
+  let obj;
+  try { obj = JSON.parse(text); } catch { throw new Error('Datei ist kein gültiges JSON.'); }
+  if (!obj || obj.app !== 'coach' || obj.art !== 'sicherung' || typeof obj.zustand !== 'object') {
+    throw new Error('Das ist keine Coach-Sicherung.');
+  }
+  const z = obj.zustand;
+  if (!Array.isArray(z.saetze) || !Array.isArray(z.tagebuch)) throw new Error('Sicherung ist unvollständig.');
+  if (z.saetze.some((s) => typeof s?.text !== 'string')) throw new Error('Sicherung enthält ungültige Sätze.');
+  return ergaenze(z);
+}

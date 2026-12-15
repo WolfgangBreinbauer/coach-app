@@ -1,0 +1,14 @@
+{
+  "name": "coach-app",
+  "private": true,
+  "type": "module",
+  "description": "Private PWA: Abendübung und Dehnpausen. Die App selbst braucht keine Pakete; web-push nur für den Versand in GitHub Actions.",
+  "scripts": {
+    "test": "node --test test/",
+    "zeitplan": "node werkzeuge/zeitplan.mjs",
+    "start": "node werkzeuge/server.mjs"
+  },
+  "dependencies": {
+    "web-push": "^3.6.7"
+  }
+}
