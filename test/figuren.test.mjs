@@ -41,7 +41,16 @@ test('An einem Tag keine Wiederholung (bis 6 Pausen)', () => {
   assert.equal(new Set(gesehen).size, gesehen.length);
 });
 
-test('Alte Zählerstände (0..8) bleiben gültig', () => {
-  const z = L.ergaenze({ dehnen: { uebungIndex: 8 } });
-  assert.equal(L.uebungenFuer(z).length, 3);
+test('Alte Zählerstände (0..8) bleiben gültig und ausgewogen', () => {
+  for (let alt = 0; alt <= 8; alt++) {
+    let z = L.ergaenze({ dehnen: { uebungIndex: alt } });
+    const gesehen = [];
+    for (let i = 0; i < 6; i++) {
+      const u = L.uebungenFuer(z);
+      assert.deepEqual(u.map((x) => x.bereich), ['oben', 'mitte', 'unten']);
+      gesehen.push(...u.map((x) => x.key));
+      z = L.dehnenErledigen(z, new Date(2026, 11, 15, 8 + i, 0));
+    }
+    assert.equal(new Set(gesehen).size, gesehen.length, `Start ${alt}`);
+  }
 });
