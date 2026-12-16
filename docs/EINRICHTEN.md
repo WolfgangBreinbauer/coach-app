@@ -41,7 +41,7 @@ Alles liegt nur im iPhone. Wird die App vom Home-Bildschirm gelöscht, sind Sät
 - Zurückholen: **Wiederherstellen** → die Datei wählen → bestätigen.
 
 ## Zeiten ändern
-Die Erinnerungen kommen aus GitHub (Abend 21:30, Mo–Fr 10:30 · 14:00 · 16:00). Ändern:
+Die Erinnerungen kommen aus GitHub (Abend 21:30, Mo–Fr 08:00 · 10:00 · 12:00 · 14:00 · 16:00 · 18:00). Ändern:
 1. `erinnerungen.json` anpassen, 2. `node werkzeuge/zeitplan.mjs` ausführen, 3. auf `main` committen.
 Oder einfach Claude bitten. Hinweis: GitHub startet geplante Läufe oft **einige Minuten später** (selten bis ~30 min). Läufe mit über 2 h Verspätung schicken nichts mehr.
 Sommer-/Winterzeit stellt sich selbst um.

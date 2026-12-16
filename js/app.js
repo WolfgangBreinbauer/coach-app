@@ -9,7 +9,7 @@ const app = document.getElementById('app');
 const SPAETER_MIN = 20;
 
 let z = laden();
-let zeiten = { dehnen: ['10:30', '14:00', '16:00'], abend: '21:30' };
+let zeiten = { dehnen: ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00'], abend: '21:30' };
 let ablauf = null;        // laufende Abendübung oder Dehnpause
 let uhr = null;           // laufender Zeitgeber
 let wache = null;         // Wake Lock
