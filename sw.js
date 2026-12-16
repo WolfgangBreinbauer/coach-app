@@ -2,7 +2,7 @@
 // Den Mitteilungstext baut er selbst aus dem lokalen Zustand (Satz-Nr., letzte Dehnpause).
 importScripts('js/texte.js');
 
-const VERSION = 'coach-v4';
+const VERSION = 'coach-v5';
 const DATEIEN = [
   './', 'index.html', 'manifest.webmanifest', 'erinnerungen.json',
   'css/app.css', 'js/app.js', 'js/logik.js', 'js/texte.js', 'js/bausteine.js', 'js/konfig.js', 'js/figuren.js',
