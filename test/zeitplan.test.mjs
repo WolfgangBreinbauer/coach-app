@@ -27,8 +27,8 @@ test('Sommer: +2-Zeile zuständig', () => {
 });
 
 test('Dehnen nur Mo–Fr', () => {
-  assert.equal(zustaendig(k, '30 9 * * *', new Date('2026-12-15T09:31:00Z')).treffer[0].typ, 'dehnen'); // Di
-  assert.equal(zustaendig(k, '30 9 * * *', new Date('2026-12-19T09:31:00Z')).treffer.length, 0);        // Sa
+  assert.equal(zustaendig(k, '0 9 * * *', new Date('2026-12-15T09:01:00Z')).treffer[0].typ, 'dehnen'); // Di 10:00
+  assert.equal(zustaendig(k, '0 9 * * *', new Date('2026-12-19T09:01:00Z')).treffer.length, 0);        // Sa
 });
 
 test('Stark verspätet → zuSpaet', () => {
