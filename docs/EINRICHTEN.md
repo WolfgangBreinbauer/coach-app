@@ -2,9 +2,9 @@
 
 Dauer: ca. 15 Minuten. Du brauchst das iPhone (iOS 16.4 oder neuer) und einmal GitHub (geht auch am iPhone in Safari).
 
-> **Vorher (einmalig):** 1. Den Pull Request des Zweigs `claude/A-20261215-05` nach `main` mergen – erst dann gibt es unter Actions den Workflow „Erinnerungen“.
-> 2. Die App im Netz erreichbar machen (GitHub Pages) – das schaltest du selbst ein, siehe ganz unten „Veröffentlichen“.
-> Adresse danach: **https://wolfgangbreinbauer.github.io/coach-app/**
+> **Stand 17.12.2026: alles eingerichtet** (Pages, Secrets, Wecker). Diese Anleitung braucht es erst wieder bei neuem iPhone,
+> abgelaufenem Abo (Schritt 3) oder abgelaufenem Wecker-Schlüssel (Schritt 7, **17.12.2027**).
+> Adresse der App: **https://wolfgangbreinbauer.github.io/coach-app/**
 
 ## 1. Auf den Home-Bildschirm
 1. Am iPhone **Safari** öffnen (nicht Chrome) und die Adresse oben aufrufen.
@@ -54,21 +54,23 @@ den Workflow alle 30 Minuten. Der Workflow schaut in `erinnerungen.json`, ob ger
 
 **B. Wecker bei cron-job.org anlegen**
 1. Auf cron-job.org ein kostenloses Konto anlegen und anmelden.
-2. **Create cronjob**:
-   - Title: `Coach Wecker`
+2. **Cronjob erstellen**, Reiter **Allgemein**:
+   - Titel: `Coach Wecker`
    - URL: `https://api.github.com/repos/WolfgangBreinbauer/coach-app/actions/workflows/erinnerungen.yml/dispatches`
-   - Schedule: **Every 30 minutes** (Minute 0 und 30, jeden Tag)
-3. Im Reiter **Advanced** (erweiterte Einstellungen):
-   - Request method: **POST**
-   - Headers (je Zeile Name und Wert):
+   - Terminplan: **Alle 30 Minuten**
+3. Reiter **Erweitert**:
+   - Anfrage-Methode: **POST**
+   - Header (Key und Wert):
      - `Authorization` · `Bearer github_pat_…` (der Schlüssel aus A)
      - `Accept` · `application/vnd.github+json`
      - `X-GitHub-Api-Version` · `2022-11-28`
      - `Content-Type` · `application/json`
-   - Request body: `{"ref":"main","inputs":{"typ":"auto"}}`
-4. Bei **Notifications**: Mail bei fehlgeschlagener Ausführung einschalten.
-5. Speichern, dann **Test run**: Antwort **204** = passt. Bei GitHub → Actions erscheint ein Lauf „Erinnerung auto“;
-   im Protokoll steht z. B. `Wecker – Ortszeit 15:00 (UTC+1): nichts fällig`.
+   - Anfrage-Body: `{"ref":"main","inputs":{"typ":"auto"}}`
+4. Reiter **Benachrichtigungen**: „die Ausführung des Cronjobs fehlschlägt“ einschalten.
+5. **Erstellen**. Prüfen: zur nächsten vollen/halben Stunde erscheint bei GitHub → Actions ein Lauf „Erinnerung auto“;
+   im Protokoll steht z. B. `Wecker – Ortszeit 15:30 (UTC+1): nichts fällig`. Im Verlauf bei cron-job.org: **204** = passt.
+   (Der „Testlauf“-Knopf bei cron-job.org scheiterte an der Mensch-Prüfung – nicht nötig.)
+6. **Schlüssel erneuern** (vor Ablauf): Teil A wiederholen, dann bei cron-job.org im Job den Header `Authorization` ersetzen.
 
 Antwort **401** = Schlüssel falsch oder abgelaufen → neuen Schlüssel (A) und im Header ersetzen.
 Antwort **404** = URL falsch oder Schlüssel ohne Zugriff auf `coach-app`.
