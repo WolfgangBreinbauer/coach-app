@@ -3,17 +3,16 @@
 // Umgebung:
 //   VAPID_PRIVATE_KEY  Secret, privater VAPID-Schlüssel (öffentlicher: js/konfig.js)
 //   PUSH_ABO           Secret, Push-Abo aus der App (JSON; mehrere Geräte: JSON-Liste)
-//   EVENT_SCHEDULE     github.event.schedule – bei geplanten Läufen
-//   TYP                abend | dehnen | test – bei Handstart (workflow_dispatch)
+//   TYP                auto (Wecker: fällige Erinnerung aus erinnerungen.json) | abend | dehnen | test (sofort)
 //
-//   node werkzeuge/senden.mjs              geplanter Lauf oder Handstart
+//   node werkzeuge/senden.mjs              Wecker-Lauf (auto) oder Handstart
 //   node werkzeuge/senden.mjs --selbsttest Versand an die Attrappe mit dem echten Secret (keine Mitteilung am iPhone)
 //
 // Der Inhalt ist nur { typ, zeit }. Den Text baut der Service Worker am iPhone selbst
 // (er kennt die Satz-Nr.); so verlässt nichts Persönliches das Gerät.
 import webpush from 'web-push';
 import { VAPID_PUBLIC_KEY, VAPID_SUBJECT } from '../js/konfig.js';
-import { ladeKonfig, zustaendig } from './zeitplan.mjs';
+import { ladeKonfig, faellig } from './zeitplan.mjs';
 import { attrappeStarten } from './attrappe.mjs';
 import { fileURLToPath } from 'node:url';
 
@@ -77,21 +76,22 @@ async function main() {
   if (!privat) { console.error('VAPID_PRIVATE_KEY fehlt (GitHub-Secret).'); process.exit(1); }
   if (process.argv.includes('--selbsttest')) return selbsttest(privat);
 
+  const typ = process.env.TYP || 'auto';
   let auftraege = [];
-  if (process.env.TYP) {
-    auftraege = [{ typ: process.env.TYP, zeit: 'hand' }];
-  } else if (process.env.EVENT_SCHEDULE) {
-    const z = zustaendig(ladeKonfig(), process.env.EVENT_SCHEDULE);
-    console.log(`Lauf für "${process.env.EVENT_SCHEDULE}" – Ortszeit ${z.ort.zeit} (UTC+${z.ort.versatz}), verspätet ${z.verspaetungMin} min`);
-    if (!z.treffer.length) { console.log('Nicht zuständig (andere Jahreszeit oder anderer Wochentag) – nichts zu tun.'); return; }
-    if (z.zuSpaet) { console.log('Zu spät gestartet – Erinnerung wäre sinnlos, nichts gesendet.'); return; }
+  if (typ === 'auto') {
+    const z = faellig(ladeKonfig());
+    const liste = z.treffer.map((t) => `${t.typ} ${t.zeit} (${t.abweichungMin >= 0 ? '+' : ''}${t.abweichungMin} min)`).join(', ');
+    console.log(`Wecker – Ortszeit ${z.ort.zeit} (UTC+${z.ort.versatz}): ${liste || 'nichts fällig'}`);
+    if (!z.treffer.length) return;
     auftraege = z.treffer.map((t) => ({ typ: t.typ, zeit: t.zeit }));
+  } else if (['test', 'abend', 'dehnen'].includes(typ)) {
+    auftraege = [{ typ, zeit: 'hand' }];
   } else {
-    console.error('Weder EVENT_SCHEDULE noch TYP gesetzt.'); process.exit(1);
+    console.error(`Unbekannter TYP: ${typ} (auto | test | abend | dehnen)`); process.exit(1);
   }
 
   const abos = aboLesen(process.env.PUSH_ABO);
-  if (!abos.length) { console.log('::warning::Noch kein Push-Abo (Secret PUSH_ABO) – siehe docs/EINRICHTEN.md.'); return; }
+  if (!abos.length) { console.error('Kein Push-Abo (Secret PUSH_ABO) – siehe docs/EINRICHTEN.md.'); process.exit(1); }
 
   let fehler = 0;
   for (const a of auftraege) {

@@ -11,16 +11,16 @@ Private Web-App (PWA) fürs iPhone. Plain HTML/CSS/JS, keine Build-Kette. Daten 
 | Texte | `js/texte.js` (klassisch) | Mitteilungstexte; von App, Service Worker und Tests genutzt |
 | Bausteine | `js/bausteine.js` | Liste der Bausteine – neue (Wasser, Feierabend …) hier eintragen |
 | Offline + Push | `sw.js`, `manifest.webmanifest`, `icons/` | Cache, Push-Empfang, Text aus lokalem Zustand bauen |
-| Versand | `.github/workflows/erinnerungen.yml`, `werkzeuge/senden.mjs` | Zeitplan (cron, UTC) → Web-Push mit VAPID |
-| Zeiten | `erinnerungen.json`, `werkzeuge/zeitplan.mjs` | Ortszeiten (Zeitzone aus der Datei) → cron-Zeilen (Sommer-/Winterzeit) |
+| Versand | `.github/workflows/erinnerungen.yml`, `werkzeuge/senden.mjs` | Wecker cron-job.org alle 30 min → workflow_dispatch typ=auto → Web-Push mit VAPID |
+| Zeiten | `erinnerungen.json`, `werkzeuge/zeitplan.mjs` | Ortszeiten (Zeitzone aus der Datei) → `faellig()` entscheidet je Weckruf |
 | Tests | `test/*.test.mjs` | `node --test`: Logik, Texte, Zeitplan, Push gegen Attrappe |
 
 ## Entscheidungen (umkehrbar)
 - **Speicher:** `localStorage` in der App; Spiegel für den Service Worker in der Cache-API (Satz-Nr., letzte Dehnpause), damit die Mitteilung „heute Nr. X“ ohne Server kennt.
 - **Push ohne eigenen Server:** Die App zeigt das Push-Abo als Text; du legst es als GitHub-Secret `PUSH_ABO` ab. Privater VAPID-Schlüssel nur als Secret `VAPID_PRIVATE_KEY`, öffentlicher in `js/konfig.js`.
-- **Zeitplan:** GitHub-cron läuft in UTC und oft verspätet. Je Ortszeit zwei cron-Zeilen (MEZ/MESZ); das Skript prüft anhand `github.event.schedule`, welche Zeile heute gilt, und schickt nur dann. Zeiten ändern = `erinnerungen.json` + `node werkzeuge/zeitplan.mjs`.
+- **Zeitplan (geändert 17.12.):** GitHub-`schedule` startete 5–17 h zu spät oder gar nicht. Jetzt weckt cron-job.org alle 30 min per `workflow_dispatch` (typ=auto); `faellig()` sendet, was laut `erinnerungen.json` dran ist (Fenster −3/+14 min, nie doppelt). Zeiten ändern = `erinnerungen.json` auf `main` committen; nur :00/:30.
 - **„Später erinnern“:** iPhone-Web-Apps können keine Mitteilung selbst zeitversetzt planen. Daher: Erinnerung in 20 min, solange die App offen ist; sonst kommt die nächste geplante Dehnpause.
-- **Tests in Actions** nur über Tag `selbsttest-*` oder PR (spart Minuten); Erinnerungs-cron läuft erst ab `main`.
+- **Tests in Actions** nur über Tag `selbsttest-*` oder PR (spart Minuten); Wecker-Läufe starten den Workflow auf `main`.
 
 ## Etappen
 1. Plan (diese Datei) ✓
@@ -32,4 +32,4 @@ Private Web-App (PWA) fürs iPhone. Plain HTML/CSS/JS, keine Build-Kette. Daten 
 7. `docs/EINRICHTEN.md`, README, Bildschirmfotos, Prüfer, PR
 
 ## Veröffentlichen (nur der Repo-Besitzer entscheidet)
-Repo öffentlich / GitHub Pages einschalten = Veröffentlichung → Frage 🔴 im Protokoll. Free-Plan: Pages nur bei öffentlichem Repo; dann schaltet GitHub Zeitpläne nach 60 Tagen ohne Commit ab → Job `wachhalten` (ungeprüft).
+Repo öffentlich / GitHub Pages einschalten = Veröffentlichung → Frage 🔴 im Protokoll. Free-Plan: Pages nur bei öffentlichem Repo. (Die 60-Tage-Abschaltung betrifft nur `schedule`, nicht mehr relevant.)

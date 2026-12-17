@@ -1,31 +1,18 @@
-# Schickt die Erinnerungen per Web-Push. Zeitpläne laufen nur auf dem Standardzweig (main).
-# Zeiten ändern: erinnerungen.json, dann `node werkzeuge/zeitplan.mjs`.
+# Schickt die Erinnerungen per Web-Push.
+# Auslöser: ein externer Wecker (cron-job.org) startet diesen Workflow alle 30 Minuten mit typ=auto;
+# werkzeuge/zeitplan.mjs entscheidet anhand von erinnerungen.json, ob gerade etwas fällig ist.
+# GitHubs eigener Zeitplan (on: schedule) startete Läufe stundenlang zu spät und wird deshalb nicht benutzt.
+# Einrichtung des Weckers: docs/EINRICHTEN.md.
 name: Erinnerungen
+run-name: Erinnerung ${{ inputs.typ }}
 
 on:
-  schedule:
-    # >>> zeitplan (erzeugt von werkzeuge/zeitplan.mjs – nicht von Hand ändern)
-    - cron: '0 6 * * *'
-    - cron: '0 7 * * *'
-    - cron: '0 8 * * *'
-    - cron: '0 9 * * *'
-    - cron: '0 10 * * *'
-    - cron: '0 11 * * *'
-    - cron: '0 12 * * *'
-    - cron: '0 13 * * *'
-    - cron: '0 14 * * *'
-    - cron: '0 15 * * *'
-    - cron: '0 16 * * *'
-    - cron: '0 17 * * *'
-    - cron: '30 19 * * *'
-    - cron: '30 20 * * *'
-    # <<< zeitplan
   workflow_dispatch:
     inputs:
       typ:
-        description: 'Welche Mitteilung jetzt senden?'
+        description: 'auto = Wecker (nur wenn laut erinnerungen.json fällig) · sonst sofort senden'
         type: choice
-        options: [test, abend, dehnen]
+        options: [test, abend, dehnen, auto]
         default: test
 
 permissions:
@@ -51,18 +38,4 @@ jobs:
         env:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           PUSH_ABO: ${{ secrets.PUSH_ABO }}
-          EVENT_SCHEDULE: ${{ github.event.schedule }}
           TYP: ${{ inputs.typ }}
-
-  # Öffentliche Repos: GitHub schaltet Zeitpläne nach 60 Tagen ohne Commit ab.
-  # Das erneute „Einschalten“ per API setzt die Frist zurück (Weg wie keepalive-workflow; ungeprüft).
-  wachhalten:
-    if: github.event_name == 'schedule' && !github.event.repository.private
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    permissions:
-      actions: write
-    steps:
-      - run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/erinnerungen.yml/enable" || echo "::warning::Wachhalten fehlgeschlagen"
-        env:
-          GH_TOKEN: ${{ github.token }}

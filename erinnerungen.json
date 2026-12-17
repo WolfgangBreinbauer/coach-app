@@ -1,6 +1,6 @@
 {
   "zeitzone": "Europe/Vienna",
-  "hinweis": "Ortszeiten. Nach jeder Änderung: node werkzeuge/zeitplan.mjs (schreibt die cron-Zeilen in .github/workflows/erinnerungen.yml).",
+  "hinweis": "Ortszeiten, nur :00 oder :30 (Wecker alle 30 min). Änderung auf main committen – sonst nichts tun. Prüfen: node werkzeuge/zeitplan.mjs",
   "erinnerungen": [
     { "typ": "abend", "zeit": "21:30", "tage": "taeglich" },
     { "typ": "dehnen", "zeit": "08:00", "tage": "mo-fr" },

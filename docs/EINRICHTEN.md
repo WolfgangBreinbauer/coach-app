@@ -2,7 +2,7 @@
 
 Dauer: ca. 15 Minuten. Du brauchst das iPhone (iOS 16.4 oder neuer) und einmal GitHub (geht auch am iPhone in Safari).
 
-> **Vorher (einmalig):** 1. Den Pull Request des Zweigs `claude/A-20261215-05` nach `main` mergen – erst dann gibt es unter Actions den Workflow „Erinnerungen“ und die Zeitpläne laufen.
+> **Vorher (einmalig):** 1. Den Pull Request des Zweigs `claude/A-20261215-05` nach `main` mergen – erst dann gibt es unter Actions den Workflow „Erinnerungen“.
 > 2. Die App im Netz erreichbar machen (GitHub Pages) – das schaltest du selbst ein, siehe ganz unten „Veröffentlichen“.
 > Adresse danach: **https://wolfgangbreinbauer.github.io/coach-app/**
 
@@ -40,18 +40,52 @@ Alles liegt nur im iPhone. Wird die App vom Home-Bildschirm gelöscht, sind Sät
 - **Tagebuch** → **Sicherung speichern** → **In Dateien sichern** → z. B. iCloud Drive. Am besten einmal pro Woche.
 - Zurückholen: **Wiederherstellen** → die Datei wählen → bestätigen.
 
+## 7. Wecker einrichten (einmalig, sonst kommen keine Erinnerungen)
+GitHubs eigener Zeitplan startet Läufe oft stundenlang zu spät. Deshalb weckt ein kostenloser Dienst, **cron-job.org**,
+den Workflow alle 30 Minuten. Der Workflow schaut in `erinnerungen.json`, ob gerade etwas dran ist – sonst tut er nichts.
+
+**A. Schlüssel bei GitHub erstellen** (darf nur Läufe dieses Repos starten, sonst nichts)
+1. github.com → rechts oben dein Bild → **Settings** → ganz unten **Developer settings**
+   → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
+2. Name: `coach-wecker` · Expiration: **1 Jahr** (Kalender-Erinnerung zum Erneuern eintragen).
+3. Repository access: **Only select repositories** → `coach-app`.
+4. Permissions → Repository permissions → **Actions: Read and write**. Sonst nichts ändern.
+5. **Generate token** → den Schlüssel (`github_pat_…`) kopieren. Er wird nur einmal gezeigt – nirgends sonst ablegen.
+
+**B. Wecker bei cron-job.org anlegen**
+1. Auf cron-job.org ein kostenloses Konto anlegen und anmelden.
+2. **Create cronjob**:
+   - Title: `Coach Wecker`
+   - URL: `https://api.github.com/repos/WolfgangBreinbauer/coach-app/actions/workflows/erinnerungen.yml/dispatches`
+   - Schedule: **Every 30 minutes** (Minute 0 und 30, jeden Tag)
+3. Im Reiter **Advanced** (erweiterte Einstellungen):
+   - Request method: **POST**
+   - Headers (je Zeile Name und Wert):
+     - `Authorization` · `Bearer github_pat_…` (der Schlüssel aus A)
+     - `Accept` · `application/vnd.github+json`
+     - `X-GitHub-Api-Version` · `2022-11-28`
+     - `Content-Type` · `application/json`
+   - Request body: `{"ref":"main","inputs":{"typ":"auto"}}`
+4. Bei **Notifications**: Mail bei fehlgeschlagener Ausführung einschalten.
+5. Speichern, dann **Test run**: Antwort **204** = passt. Bei GitHub → Actions erscheint ein Lauf „Erinnerung auto“;
+   im Protokoll steht z. B. `Wecker – Ortszeit 15:00 (UTC+1): nichts fällig`.
+
+Antwort **401** = Schlüssel falsch oder abgelaufen → neuen Schlüssel (A) und im Header ersetzen.
+Antwort **404** = URL falsch oder Schlüssel ohne Zugriff auf `coach-app`.
+
 ## Zeiten ändern
-Die Erinnerungen kommen aus GitHub (Abend 21:30, Mo–Fr 08:00 · 10:00 · 12:00 · 14:00 · 16:00 · 18:00). Ändern:
-1. `erinnerungen.json` anpassen, 2. `node werkzeuge/zeitplan.mjs` ausführen, 3. auf `main` committen.
-Oder einfach Claude bitten. Hinweis: GitHub startet geplante Läufe oft **einige Minuten später** (selten bis ~30 min). Läufe mit über 2 h Verspätung schicken nichts mehr.
-Sommer-/Winterzeit stellt sich selbst um.
+Die Zeiten stehen in `erinnerungen.json` (Abend 21:30, Mo–Fr 08:00 · 10:00 · 12:00 · 14:00 · 16:00 · 18:00).
+Ändern und auf `main` committen – fertig, am Wecker ändert sich nichts. Oder einfach Claude bitten.
+Erlaubt sind nur Zeiten zur vollen oder halben Stunde (Wecker-Takt). Sommer-/Winterzeit stellt sich selbst um.
+Kommt der Wecker mehr als 14 Minuten zu spät, wird die Erinnerung ausgelassen statt verspätet geschickt.
 
 ## Wenn keine Erinnerung kommt
+- **cron-job.org** → Verlauf des Jobs: steht dort ein Fehler (401, 404, Zeitüberschreitung)? Siehe Abschnitt 7.
 - GitHub → **Actions** → **Erinnerungen**: letzter Lauf rot? Die Zeile „FEHLER“ sagt, was los ist.
   - „Abo abgelaufen“ → in der App **Einstellungen → Abo erneuern**, neuen Code in `PUSH_ABO` ersetzen.
-  - „Noch kein Push-Abo“ → Schritt 3 fehlt.
+  - „Kein Push-Abo“ → Schritt 3 fehlt.
 - Fokus-Ausnahme (Schritt 4) und Mitteilungs-Einstellungen prüfen.
-- Bei roten Läufen schickt GitHub dir eine Mail.
+- Bei roten Läufen schickt GitHub dir eine Mail, bei Weckerfehlern cron-job.org.
 
 ## Veröffentlichen (deine Entscheidung)
 Mit dem kostenlosen GitHub-Konto geht GitHub Pages nur bei **öffentlichem** Repo. Im Repo liegt nur Programmcode, **keine** Sätze, kein Tagebuch, keine Schlüssel (die sind Secrets).
