@@ -29,7 +29,8 @@ Private Web-App (PWA) fürs iPhone. Plain HTML/CSS/JS, keine Build-Kette. Daten 
 4. Dehnpause (3 Übungen, 30-s-Zeitgeber, Erledigt/Später) ✓
 5. Service Worker, Manifest, Icons, Sicherung/Wiederherstellung ✓
 6. Push: Versandskript, Workflow, Zeitplan, Test gegen Attrappe, Selbsttest in Actions ✓
-7. `docs/EINRICHTEN.md`, README, Bildschirmfotos, Prüfer, PR
+7. `docs/EINRICHTEN.md`, README, Bildschirmfotos, Prüfer, PR ✓
+8. Übungsbilder (A-07), Dehnzeiten, Halbzeit-Piep + Lese-Ansicht, Wecker statt GitHub-Zeitplan ✓ (Entscheidungen: `CONCLUSIO.md`)
 
 ## Veröffentlichen (nur der Repo-Besitzer entscheidet)
 Repo öffentlich / GitHub Pages einschalten = Veröffentlichung → Frage 🔴 im Protokoll. Free-Plan: Pages nur bei öffentlichem Repo. (Die 60-Tage-Abschaltung betrifft nur `schedule`, nicht mehr relevant.)

@@ -2,7 +2,7 @@
 
 Private Web-App (PWA) fürs iPhone: erinnert per Mitteilung an die **Abendübung** (Satz-Übung Sinn für Sinn, Erfolgstagebuch) und an **Dehnpausen** am Arbeitstag. Plain HTML/CSS/JS ohne Build-Kette. Daten (Sätze, Tagebuch) bleiben nur auf dem Gerät.
 
-**Einrichten am iPhone:** [docs/EINRICHTEN.md](docs/EINRICHTEN.md) · **Aufbau/Entscheidungen:** [docs/PLAN.md](docs/PLAN.md)
+**Einrichten:** [docs/EINRICHTEN.md](docs/EINRICHTEN.md) · **Aufbau:** [docs/PLAN.md](docs/PLAN.md) · **Entscheidungen:** [docs/CONCLUSIO.md](docs/CONCLUSIO.md)
 
 | Startseite | Abendübung | Dehnpause |
 |---|---|---|
@@ -19,7 +19,8 @@ Helle Fassung (Übungsblatt): [docs/bilder/9-uebungen-hell.jpg](docs/bilder/9-ue
 2. `werkzeuge/senden.mjs` schickt einen Web-Push (VAPID) mit nur `{ typ, zeit }` an das Abo im Secret `PUSH_ABO`.
 3. Der Service Worker (`sw.js`) baut den Text selbst aus dem lokalen Stand („heute Nr. 4“, „Du sitzt seit …“). Nichts Persönliches verlässt das iPhone.
 
-Secrets: `VAPID_PRIVATE_KEY` (gesetzt), `PUSH_ABO` (trägst du ein, siehe EINRICHTEN.md). Der öffentliche Schlüssel steht in `js/konfig.js`.
+Secrets: `VAPID_PRIVATE_KEY`, `PUSH_ABO` (beide gesetzt; Abo erneuern siehe EINRICHTEN.md). Der öffentliche Schlüssel steht in `js/konfig.js`.
+Wecker: cron-job.org, Job „Coach Wecker“; dessen GitHub-Schlüssel läuft am **17.12.2027** ab (EINRICHTEN.md Abschnitt 7).
 
 ## Lokal starten und testen
 ```
@@ -28,7 +29,7 @@ npm start          # http://localhost:8080
 npm test           # Logik, Texte, Zeitplan, Service Worker, Push gegen Attrappe
 ```
 Selbsttest in Actions (echtes Secret gegen die Attrappe, keine Mitteilung): Tag `selbsttest-<n>` pushen oder PR öffnen.
-Handversand: Actions → **Erinnerungen** → Run workflow (geht erst, wenn der Workflow auf `main` liegt).
+Handversand: Actions → **Erinnerungen** → Run workflow → Typ `test`, `abend` oder `dehnen` (sofort) bzw. `auto` (nur wenn fällig).
 
 ## Erweitern
 Neuer Baustein (Wasser, Feierabend, Wochenrückblick …): Karte in `js/bausteine.js`, Ansicht in `js/app.js` (`ANSICHTEN`), Mitteilungstext in `js/texte.js`, Typ in `erinnerungen.json` und `werkzeuge/zeitplan.mjs` (`ladeKonfig`) zulassen.
