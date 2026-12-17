@@ -23,8 +23,8 @@ jobs:
           cache: npm
       - run: npm ci --no-fund --no-audit
       - run: npm test
-      - name: Zeitplan passt zu erinnerungen.json
-        run: node werkzeuge/zeitplan.mjs --pruefen
+      - name: erinnerungen.json gültig
+        run: node werkzeuge/zeitplan.mjs
       - name: Versand mit echtem VAPID-Secret an die Attrappe
         run: node werkzeuge/senden.mjs --selbsttest
         env:

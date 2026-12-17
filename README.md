@@ -15,7 +15,7 @@ Dehnpausen: 23 Übungen mit selbst gezeichnetem Übungsbild (`js/figuren.js`): S
 Helle Fassung (Übungsblatt): [docs/bilder/9-uebungen-hell.jpg](docs/bilder/9-uebungen-hell.jpg)
 
 ## Wie die Erinnerungen ankommen
-1. GitHub Actions (`.github/workflows/erinnerungen.yml`) startet zu den Zeiten aus `erinnerungen.json` (cron in UTC, je Ortszeit zwei Zeilen für Winter/Sommer; `werkzeuge/zeitplan.mjs` wählt die richtige).
+1. Ein externer Wecker (cron-job.org) startet alle 30 Minuten den Workflow `.github/workflows/erinnerungen.yml`; `werkzeuge/zeitplan.mjs` prüft anhand von `erinnerungen.json` (Ortszeit, Sommer/Winter automatisch), ob etwas fällig ist. GitHubs eigener Zeitplan war stundenlang verspätet und wird nicht benutzt.
 2. `werkzeuge/senden.mjs` schickt einen Web-Push (VAPID) mit nur `{ typ, zeit }` an das Abo im Secret `PUSH_ABO`.
 3. Der Service Worker (`sw.js`) baut den Text selbst aus dem lokalen Stand („heute Nr. 4“, „Du sitzt seit …“). Nichts Persönliches verlässt das iPhone.
 
