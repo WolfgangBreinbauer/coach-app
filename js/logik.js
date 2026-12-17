@@ -17,32 +17,33 @@ export const DAUER_MAX = 20;
 
 // Büro-taugliche Übungen (Stuhl, Wand, Tisch – kein Boden, kein Gerät). bereich: oben · mitte · unten.
 // Jede Pause nimmt eine Übung je Bereich; figur = Schlüssel in js/figuren.js.
+// seiten: true = zur Halbzeit Seite wechseln (kurzer Piep).
 export const UEBUNGEN = [
   // oben: Nacken/Schulter · Brust · Hände · Augen
-  { key: 'nacken', bereich: 'oben', name: 'Nacken seitlich', text: 'Aufrecht stehen, Ohr langsam Richtung Schulter sinken lassen, dann zur anderen Seite. Ruhig atmen.' },
+  { key: 'nacken', bereich: 'oben', seiten: true, name: 'Nacken seitlich', text: 'Aufrecht stehen, Ohr langsam Richtung Schulter sinken lassen, dann zur anderen Seite. Ruhig atmen.' },
   { key: 'kinn', bereich: 'oben', name: 'Kinn zur Brust', text: 'Kinn langsam Richtung Brust, Nacken lang werden lassen. Dann wieder aufrichten.' },
   { key: 'schulterheben', bereich: 'oben', name: 'Schultern heben', text: 'Schultern zu den Ohren ziehen, kurz halten, dann locker fallen lassen.' },
   { key: 'schultern', bereich: 'oben', name: 'Schultern kreisen', text: 'Schultern groß nach hinten kreisen, langsam und ohne Ruck.' },
   { key: 'brust', bereich: 'oben', name: 'Brust öffnen', text: 'Hände hinter dem Rücken verschränken, Arme leicht nach hinten, Brust nach vorn.' },
-  { key: 'brustwand', bereich: 'oben', name: 'Brust an der Wand', text: 'Seitlich zur Wand, Hand auf Schulterhöhe an die Wand, Oberkörper sanft wegdrehen. 15 s je Seite.' },
-  { key: 'handgelenk', bereich: 'oben', name: 'Handgelenke', text: 'Arm nach vorn, Finger mit der anderen Hand sanft zurückziehen. Dann umgekehrt.' },
+  { key: 'brustwand', bereich: 'oben', seiten: true, name: 'Brust an der Wand', text: 'Seitlich zur Wand, Hand auf Schulterhöhe an die Wand, Oberkörper sanft wegdrehen. 15 s je Seite.' },
+  { key: 'handgelenk', bereich: 'oben', seiten: true, name: 'Handgelenke', text: 'Arm nach vorn, Finger mit der anderen Hand sanft zurückziehen. Dann umgekehrt.' },
   { key: 'faeuste', bereich: 'oben', name: 'Hände öffnen', text: 'Arme zur Seite, Hände fest zur Faust, dann weit öffnen und die Finger spreizen.' },
   { key: 'augen', bereich: 'oben', name: 'Augen entspannen', text: 'Weg vom Bildschirm: Blick langsam nach links und rechts, dann in die Ferne schauen.' },
   // mitte: Rücken/Wirbelsäule · Rumpf · leichte Kraft
-  { key: 'seite', bereich: 'mitte', name: 'Seite strecken', text: 'Einen Arm über den Kopf, Oberkörper zur anderen Seite neigen. 15 s je Seite.' },
+  { key: 'seite', bereich: 'mitte', seiten: true, name: 'Seite strecken', text: 'Einen Arm über den Kopf, Oberkörper zur anderen Seite neigen. 15 s je Seite.' },
   { key: 'drehen', bereich: 'mitte', name: 'Oberkörper drehen', text: 'Hände vor die Brust, Oberkörper langsam nach links und rechts drehen. Becken bleibt ruhig.' },
   { key: 'ruecken', bereich: 'mitte', name: 'Rücken rund', text: 'Hände auf die Oberschenkel, Rücken rund machen und Kopf sinken lassen, dann wieder lang.' },
   { key: 'strecken', bereich: 'mitte', name: 'Ganz lang machen', text: 'Beide Arme über den Kopf, so lang wie möglich werden. Dann locker lassen.' },
   { key: 'tisch', bereich: 'mitte', name: 'Rücken lang am Tisch', text: 'Hände auf die Tischkante, Schritt zurück, Oberkörper sinkt, Rücken wird lang.' },
   { key: 'wandstuetz', bereich: 'mitte', name: 'Wandliegestütz', text: 'Hände schulterbreit an die Wand, Körper gerade, Arme langsam beugen und strecken.' },
   // unten: Hüfte · Beine/Waden · Gleichgewicht · leichte Kraft
-  { key: 'huefte', bereich: 'unten', name: 'Hüfte vorn', text: 'Ausfallschritt, Becken sanft nach vorn schieben, Oberkörper aufrecht. 15 s je Seite.' },
+  { key: 'huefte', bereich: 'unten', seiten: true, name: 'Hüfte vorn', text: 'Ausfallschritt, Becken sanft nach vorn schieben, Oberkörper aufrecht. 15 s je Seite.' },
   { key: 'kniebeuge', bereich: 'unten', name: 'Kniebeuge zum Stuhl', text: 'Vor den Stuhl stellen, Gesäß langsam Richtung Sitzfläche, kurz vorher wieder hoch.' },
-  { key: 'waden', bereich: 'unten', name: 'Waden an der Wand', text: 'Hände an die Wand, ein Bein nach hinten, Ferse am Boden. 15 s je Seite.' },
+  { key: 'waden', bereich: 'unten', seiten: true, name: 'Waden an der Wand', text: 'Hände an die Wand, ein Bein nach hinten, Ferse am Boden. 15 s je Seite.' },
   { key: 'wadenheben', bereich: 'unten', name: 'Wadenheben', text: 'An der Stuhllehne halten, langsam auf die Zehenspitzen und wieder ab.' },
-  { key: 'oberschenkel', bereich: 'unten', name: 'Oberschenkel vorn', text: 'An der Wand halten, Ferse Richtung Gesäß ziehen, Knie zeigt nach unten. 15 s je Seite.' },
-  { key: 'einbein', bereich: 'unten', name: 'Einbeinstand', text: 'Ein Knie anheben und ruhig stehen bleiben. Wer wackelt, hält sich am Tisch. Seite wechseln.' },
-  { key: 'beinpendel', bereich: 'unten', name: 'Bein pendeln', text: 'An der Stuhllehne halten, ein Bein locker vor und zurück schwingen. Seite wechseln.' },
+  { key: 'oberschenkel', bereich: 'unten', seiten: true, name: 'Oberschenkel vorn', text: 'An der Wand halten, Ferse Richtung Gesäß ziehen, Knie zeigt nach unten. 15 s je Seite.' },
+  { key: 'einbein', bereich: 'unten', seiten: true, name: 'Einbeinstand', text: 'Ein Knie anheben und ruhig stehen bleiben. Wer wackelt, hält sich am Tisch. Seite wechseln.' },
+  { key: 'beinpendel', bereich: 'unten', seiten: true, name: 'Bein pendeln', text: 'An der Stuhllehne halten, ein Bein locker vor und zurück schwingen. Seite wechseln.' },
   { key: 'hueftkreisen', bereich: 'unten', name: 'Hüfte kreisen', text: 'Hände an die Hüfte, Becken langsam kreisen, beide Richtungen.' },
 ];
 export const BEREICHE = ['oben', 'mitte', 'unten'];

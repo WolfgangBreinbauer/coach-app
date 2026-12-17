@@ -9,6 +9,13 @@ test('20–24 Übungen, jeder Bereich vertreten, Schlüssel eindeutig', () => {
   assert.equal(new Set(L.UEBUNGEN.map((u) => u.key)).size, L.UEBUNGEN.length);
 });
 
+test('Seitenwechsel (Halbzeit-Piep) genau bei den Übungen mit „je Seite“ im Bild', () => {
+  const mitSeiten = L.UEBUNGEN.filter((u) => u.seiten).map((u) => u.key).sort();
+  const imBild = Object.keys(FIGUREN).filter((k) => FIGUREN[k].text === 'je Seite').sort();
+  assert.deepEqual(mitSeiten, imBild);
+  assert.ok(L.UEBUNG_SEKUNDEN % 2 === 0, 'Halbzeit auf ganze Sekunde');
+});
+
 test('Jede Übung hat ein Übungsbild: Start blass, Ende kräftig, Pfeil oder Hinweis', () => {
   for (const u of L.UEBUNGEN) {
     assert.ok(FIGUREN[u.key], `Bild fehlt: ${u.key}`);

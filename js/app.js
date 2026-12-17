@@ -64,7 +64,7 @@ function datumKurz(s) {
 function tonBereit() {
   try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch { audio = null; }
 }
-function gong() {
+function gong(dauer = 3) {   // dauer 0.6 = kurzer Piep (Seitenwechsel)
   if (!z.abend.ton || !audio) return;
   const t = audio.currentTime;
   for (const [f, laut] of [[432, 0.22], [648, 0.08]]) {
@@ -72,8 +72,8 @@ function gong() {
     o.type = 'sine'; o.frequency.value = f;
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(laut, t + 0.03);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 3);
-    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 3.1);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + dauer + 0.1);
   }
 }
 async function wachHalten() {
@@ -89,9 +89,9 @@ function ringHTML(sek, gruen = false, zaehlerText = '', klein = false) {
     <circle class="lauf" cx="50" cy="50" r="45" stroke-dasharray="${UMFANG.toFixed(2)}" stroke-dashoffset="0"/></svg>
     <span class="innen"><span class="zeit">${mmss(sek)}</span><span class="zaehler">${zaehlerText}</span></span></button>`;
 }
-function uhrStarten(sek, beiEnde) {
+function uhrStarten(sek, beiEnde, beiHalb) {
   uhrStoppen();
-  uhr = { gesamt: sek, rest: sek, ende: Date.now() + sek * 1000, pause: false, fertig: false, beiEnde };
+  uhr = { gesamt: sek, rest: sek, ende: Date.now() + sek * 1000, pause: false, fertig: false, beiEnde, beiHalb };
   uhr.id = setInterval(uhrTick, 250);
   uhrTick();
 }
@@ -101,6 +101,9 @@ function uhrTick() {
   const zeit = app.querySelector('.ring .zeit'); const lauf = app.querySelector('.ring .lauf');
   if (zeit) zeit.textContent = uhr.rest ? mmss(uhr.rest) : '✓';
   if (lauf) lauf.setAttribute('stroke-dashoffset', (UMFANG * (1 - uhr.rest / uhr.gesamt)).toFixed(2));
+  if (uhr.beiHalb && uhr.rest && uhr.rest <= uhr.gesamt / 2) {
+    const f = uhr.beiHalb; uhr.beiHalb = null; gong(0.6); f();
+  }
   if (!uhr.rest && !uhr.fertig) {
     uhr.fertig = true; clearInterval(uhr.id);
     app.querySelector('.ring')?.classList.add('fertig');
@@ -220,16 +223,20 @@ function ansichtDehnen() {
   if (a.schritt === 'uebung') {
     const u = a.uebungen[a.i];
     const letzte = a.i === a.uebungen.length - 1;
+    // Erst lesen (bereit), dann läuft die Zeit: Start per Knopf oder Tipp auf den Ring.
+    const unten = a.laeuft
+      ? `<div class="unten reihe"><button data-aktion="pause">Pause</button>
+        <button class="haupt gruen" data-aktion="dehnen-weiter">${letzte ? 'Fertig' : 'Nächste Übung'}</button></div>`
+      : `<div class="unten"><button class="haupt gruen" data-aktion="dehnen-start">Start – ${L.UEBUNG_SEKUNDEN} s</button></div>`;
     return `<div class="ablauf">${zurueck}
       <div class="mitte">
-        <p class="leise">Übung ${a.i + 1} von ${a.uebungen.length}</p>
+        <p class="leise">Übung ${a.i + 1} von ${a.uebungen.length}${a.laeuft ? '' : ' · erst lesen, dann Start'}</p>
         <div class="figur-rahmen">${figurSVG(u.key)}</div>
         <p class="sinn-name klein">${esc(u.name)}</p>
         <p class="frage">${esc(u.text)}</p>
-        ${ringHTML(L.UEBUNG_SEKUNDEN, true, '', true)}
+        ${ringHTML(L.UEBUNG_SEKUNDEN, true, u.seiten ? 'Halbzeit: Seite wechseln' : '', true)}
       </div>
-      <div class="unten reihe"><button data-aktion="pause">Pause</button>
-        <button class="haupt gruen" data-aktion="dehnen-weiter">${letzte ? 'Fertig' : 'Nächste Übung'}</button></div></div>`;
+      ${unten}</div>`;
   }
   return `<div class="ablauf"><div class="mitte">
       <p class="sinn-name">✓</p><h1>Passt. Weiter geht's.</h1>
@@ -353,6 +360,7 @@ const AKTIONEN = {
     wacheFrei(); ablauf.schritt = 'fertig'; zeichnen();
   },
   zaehlen() {
+    if (ablauf?.art === 'dehnen' && ablauf.schritt === 'uebung' && !ablauf.laeuft) { AKTIONEN['dehnen-start'](); return; }
     if (ablauf?.art !== 'abend' || ablauf.schritt !== 'sinn') return;
     ablauf.zaehler++;
     const s = ablauf.sinne[ablauf.i];
@@ -362,9 +370,22 @@ const AKTIONEN = {
   pause() { uhrPause(); },
   'dehnen-los'() {
     if (!z.dehnen.hinweisGesehen) speichern({ ...z, dehnen: { ...z.dehnen, hinweisGesehen: true } });
-    tonBereit(); wachHalten(); ablauf.schritt = 'uebung'; ablauf.i = 0; zeichnen(); uhrStarten(L.UEBUNG_SEKUNDEN); },
+    tonBereit(); wachHalten(); ablauf.schritt = 'uebung'; ablauf.i = 0; ablauf.laeuft = false; zeichnen(); },
+  'dehnen-start'() {
+    tonBereit(); wachHalten();
+    const a = ablauf; const i = a.i; const u = a.uebungen[i];
+    a.laeuft = true; zeichnen();
+    const halb = u.seiten ? () => {
+      const el = app.querySelector('.ring .zaehler'); if (el) el.textContent = 'Seite wechseln ↔';
+    } : null;
+    // Nach dem Gong kurz das ✓ zeigen, dann die nächste Übung zum Lesen (Zeit steht).
+    const ende = () => setTimeout(() => {
+      if (ablauf === a && a.schritt === 'uebung' && a.i === i && i < a.uebungen.length - 1) AKTIONEN['dehnen-weiter']();
+    }, 1500);
+    uhrStarten(L.UEBUNG_SEKUNDEN, ende, halb);
+  },
   'dehnen-weiter'() {
-    if (ablauf.i < ablauf.uebungen.length - 1) { ablauf.i++; zeichnen(); uhrStarten(L.UEBUNG_SEKUNDEN); }
+    if (ablauf.i < ablauf.uebungen.length - 1) { uhrStoppen(); ablauf.i++; ablauf.laeuft = false; zeichnen(); }
     else { uhrStoppen(); wacheFrei(); speichern(L.dehnenErledigen(z)); ablauf.schritt = 'fertig'; zeichnen(); }
   },
   'dehnen-spaeter'() {
